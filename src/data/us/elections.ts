@@ -1,5 +1,5 @@
-import type { Election, Office } from '../types'
-import { SRC } from './sources'
+import type { Election, Office } from '../types.ts'
+import { SRC } from './sources.ts'
 
 export const CHICAGO = { city: 'Chicago', county: 'Cook County', state: 'Illinois', wards: 50 }
 /** Every ZIP code that starts with 606 is a Chicago ZIP code. */

@@ -1,4 +1,7 @@
+import { NATIONAL_FACTS } from './us/groups.ts'
 import { GLOSSARY } from './us/guide.ts'
+import { LOCAL_SOURCES, loadLocal } from './us/local.ts'
+import { STATE_MEASURES, stateMeasures } from './us/measures.ts'
 import { SRC } from './us/sources.ts'
 import { stateForZip, stateName, stateRules, upcomingFor } from './us/states.ts'
 import type { BallotData, Candidate, Office } from './types.ts'
@@ -23,10 +26,16 @@ export function stateBallot(zip: string): BallotData {
   const { rules, office } = stateRules(code)
   return {
     place: { zip, city: '', county: '', state: rules.name, wards: 0 }, ward: null, rules, also_in: also.map(stateName), election: null, upcoming: upcomingFor(code),
-    offices: [], candidates: [], positions: [], key_votes: [], ratings: [], guide: [], glossary: GLOSSARY, measures: [], issues: [], group_facts: [],
-    sources: [office, ...also.map((c) => stateRules(c).office), ...Object.values(SRC)],
+    offices: [], candidates: [], positions: [], key_votes: [], ratings: [], guide: [], glossary: GLOSSARY, measures: stateMeasures(code), issues: [], local: null, group_facts: NATIONAL_FACTS,
+    sources: [office, ...also.map((c) => stateRules(c).office), ...Object.values(SRC), ...LOCAL_SOURCES],
   }
 }
+
+/** Adds who represents this ZIP code and which races are coming. This data is large, so it loads only when it is needed. */
+export const withLocal = async (b: BallotData): Promise<BallotData> => ({ ...b, local: await loadLocal(b.place.zip) })
+
+/** Every question in the app that is not on this person’s ballot. */
+export const otherMeasures = (b: BallotData) => STATE_MEASURES.filter((m) => !b.measures.some((x) => x.id === m.id))
 
 /** Only one ward's council race is on a person's ballot. Until they pick a ward, the race has no names. */
 export function wardView(offices: Office[], candidates: Candidate[], ward: string | null) {

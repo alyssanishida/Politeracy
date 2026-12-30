@@ -1,5 +1,6 @@
 import { DECLINE, asksForAdvice, buildPrompt, readReply, type AssistantReply, type Turn } from '../../supabase/functions/_shared/assistant.ts'
 import type { BallotData } from '../data/types'
+import { RECORD } from '../data/us/congress'
 import { fullDate } from './dates'
 import { buildFacts } from './facts'
 
@@ -34,6 +35,13 @@ export function appAnswer(question: string, b: BallotData): AssistantReply {
   }
   const office = [...b.offices].sort((x, y) => y.name.length - x.name.length).find((o) => has(o.name) || OFFICE_WORDS[o.id]?.test(q))
   if (office) return { text: `${office.what_it_does}\n\n${office.daily_life.map((d) => `${d.topic}: ${d.text}`).join('\n')}`, source_urls: [office.source_url] }
+
+  const l = b.local
+  const official = l?.officials.find((o) => has(o.name)) ?? l?.officials.find((o) => has(last(o.name)))
+  if (official) return { text: `${official.name} is in the ${official.office} for ${official.area}. ${official.note || `In this office since ${official.since}.`} Open Candidates to see votes and integrity checks.`, source_urls: [RECORD.members.url] }
+  if (l && /\b(represent|congress|senat|governor)/.test(q)) return { text: [...l.officials.map((o) => `${o.name}: ${o.office}, ${o.area}`), ...(l.governor ? [`${l.governor.name}: Governor, ${b.rules.name}`] : [])].join('\n'), source_urls: [RECORD.members.url, ...(l.governor?.source_urls.slice(0, 1) ?? [])] }
+  const race = l?.races.find((r) => has(r.name) || r.people.some((p) => has(p.name) || has(last(p.name))))
+  if (race) return { text: `${race.name}, ${race.area}. ${race.stages.map((s) => `${s.name}: ${fullDate(s.day)}`).join('. ')}.${race.people.length ? ` Running: ${race.people.map((p) => p.name).join(', ')}.` : ''} ${race.note}`, source_urls: [race.source_urls[0]] }
 
   const rule = [[/\b(id|identification|license)\b/, 1], [/\b(mail|absentee)\b/, 2], [/\bearly\b/, 3], [/\b(when|date|deadline|register|registration)\b/, 0]] as const
   const e = b.election

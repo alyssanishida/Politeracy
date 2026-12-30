@@ -2,15 +2,15 @@ import { useSyncExternalStore } from 'react'
 
 /** Routes are plain #names (letters, digits, hyphens), for example #ballot or #candidate-dana-okafor. */
 export type Route =
-  | { page: 'home' | 'dashboard' | 'ballot' | 'candidates' | 'quiz' | 'results' | 'impact' | 'account' | 'design' | 'guide' | 'words' | 'quick' | 'measures' | 'not-found' }
-  | { page: 'candidate' | 'compare' | 'measure'; id: string }
+  | { page: 'home' | 'dashboard' | 'ballot' | 'candidates' | 'quiz' | 'results' | 'impact' | 'account' | 'design' | 'guide' | 'words' | 'quick' | 'measures' | 'map' | 'not-found' }
+  | { page: 'candidate' | 'compare' | 'measure' | 'official'; id: string }
 
-const SIMPLE = ['dashboard', 'ballot', 'candidates', 'quiz', 'results', 'impact', 'account', 'design', 'guide', 'words', 'quick', 'measures'] as const
+const SIMPLE = ['dashboard', 'ballot', 'candidates', 'quiz', 'results', 'impact', 'account', 'design', 'guide', 'words', 'quick', 'measures', 'map'] as const
 
 export function parseRoute(hash: string): Route {
   const name = hash.replace(/^#/, '')
   if (name === '' || name === 'home') return { page: 'home' }
-  for (const page of ['candidate', 'compare', 'measure'] as const) {
+  for (const page of ['candidate', 'compare', 'measure', 'official'] as const) {
     if (name.startsWith(`${page}-`)) return { page, id: name.slice(page.length + 1) }
   }
   const simple = SIMPLE.find((p) => p === name)

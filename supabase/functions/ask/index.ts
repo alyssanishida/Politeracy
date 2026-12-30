@@ -5,7 +5,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@supabase/supabase-js'
 import { loadBallot } from '../../../src/data/loadBallot.ts'
-import { stateBallot } from '../../../src/data/place.ts'
+import { stateBallot, withLocal } from '../../../src/data/place.ts'
 import { buildFacts } from '../../../src/lib/facts.ts'
 import { asksForAdvice, buildPrompt, DECLINE, MAX_QUESTION, readReply, type Turn } from '../_shared/assistant.ts'
 
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     if (!allowed) return send({ error: 'Daily limit reached.' }, 429)
 
     const ward = /^\d{1,2}$/.test(body.ward ?? '') ? String(body.ward) : null
-    const ballot = (await loadBallot(db, body.zip, ward)) ?? stateBallot(body.zip)
+    const ballot = await withLocal((await loadBallot(db, body.zip, ward)) ?? stateBallot(body.zip))
     const { system, urls } = buildPrompt(buildFacts(ballot))
 
     const response = await anthropic.beta.messages.create({

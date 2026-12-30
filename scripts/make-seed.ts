@@ -4,7 +4,7 @@ import { CHICAGO, OFFICES } from '../src/data/us/elections'
 import { chicagoBallot } from '../src/data/us/repository'
 
 /** Columns that hold jsonb. Other lists are text[]. */
-const JSON_COLUMNS = ['polling_places', 'date_notes', 'daily_life', 'experience', 'record', 'funding', 'calculator']
+const JSON_COLUMNS = ['polling_places', 'date_notes', 'daily_life', 'experience', 'record', 'funding', 'calculator', 'voices', 'groups']
 const literal = (v: unknown, column: string): string => {
   if (v === null || v === undefined) return 'null'
   if (typeof v === 'number' || typeof v === 'boolean') return String(v)

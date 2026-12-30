@@ -15,6 +15,8 @@ import { Guide, Words } from './pages/Guide'
 import { Home } from './pages/Home'
 import { Impact } from './pages/Impact'
 import { Measures } from './pages/Measures'
+import { OfficialProfile } from './pages/Official'
+import { VotingMap } from './pages/VotingMap'
 import { Quick } from './pages/Quick'
 import { Quiz, Results } from './pages/Quiz'
 import { NoBallot, StateRules } from './pages/StateRules'
@@ -26,6 +28,8 @@ function screen(route: Route): ReactNode {
     case 'candidates': return <Candidates />
     case 'candidate': return <CandidateProfile id={route.id} />
     case 'compare': return <Compare key={route.id} id={route.id} />
+    case 'official': return <OfficialProfile key={route.id} id={route.id} />
+    case 'map': return <VotingMap />
     case 'measures': return <Measures />
     case 'measure': return <Measures key={route.id} id={route.id} />
     case 'guide': return <Guide />
@@ -40,7 +44,7 @@ function screen(route: Route): ReactNode {
 }
 
 /** Pages that work with only a state's rules. */
-const ANY_PLACE = ['home', 'design', 'account', 'words', 'not-found']
+const ANY_PLACE = ['home', 'design', 'account', 'words', 'ballot', 'map', 'measures', 'measure', 'candidates', 'official', 'quiz', 'results', 'impact', 'not-found']
 const OPEN_PAGES = ['home', 'design', 'account', 'not-found']
 
 export default function App() {

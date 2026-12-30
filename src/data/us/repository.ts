@@ -9,7 +9,7 @@ import { ISSUES, POSITIONS } from './issues'
 import { MEASURES } from './measures'
 import { SRC } from './sources'
 import { STATE_CODES } from './states'
-import { stateBallot, wardView, zipFrom } from '../place'
+import { stateBallot, wardView, withLocal, zipFrom } from '../place'
 
 export const chicagoBallot = (zip: string, ward: string | null): BallotData => {
   const base = stateBallot(zip)
@@ -22,8 +22,8 @@ export const chicagoBallot = (zip: string, ward: string | null): BallotData => {
 }
 
 export const COVERAGE = {
-  place: 'Chicago', zip: '60601', election_day: ELECTION.election_day, mayor: CANDIDATES.filter((c) => c.office_id === 'mayor').length,
-  candidates: CANDIDATES.length, states: STATE_CODES.length, sources: Object.keys(SRC).length,
+  place: 'Chicago', zip: '60601', election_day: ELECTION.election_day, year: ELECTION.election_day.slice(0, 4), mayor: CANDIDATES.filter((c) => c.office_id === 'mayor').length,
+  candidates: CANDIDATES.length, states: STATE_CODES.length, /** Counted from zips.json and congress.json. A test keeps them right. */ zips: 33642, members: 536, sources: Object.keys(SRC).length,
 }
 
 /** Real U.S. data that ships with the app: full ballots for Chicago, voting rules for every state. */
@@ -33,7 +33,7 @@ export const bundledRepository: Repository = {
   ask: null,
   async findBallot(input, ward) {
     const zip = zipFrom(input)
-    return isChicagoZip(zip) ? chicagoBallot(zip, ward) : stateBallot(zip)
+    return withLocal(isChicagoZip(zip) ? chicagoBallot(zip, ward) : stateBallot(zip))
   },
   loadUser: localUser.load,
   saveUser: localUser.save,

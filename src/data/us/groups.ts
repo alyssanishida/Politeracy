@@ -1,5 +1,5 @@
-import type { GroupFact } from '../types'
-import { SRC } from './sources'
+import type { GroupFact } from '../types.ts'
+import { SRC } from './sources.ts'
 
 const bands: [string, string, string][] = [
   ['Under $20,000', '76%', '84%'], ['$20,000 to $34,999', '50%', '48%'], ['$35,000 to $49,999', '19%', '29%'],
@@ -16,3 +16,6 @@ export const GROUP_FACTS: GroupFact[] = [
     { group: 'race' as const, value, title: 'Turnout', relates_to: 'whose voice is heard', text: `Across the U.S., ${voted} of adult citizens in this group voted in 2024. For all adult citizens, it was 65.3%.`, source_url: SRC.turnoutRace.url },
   ]),
 ]
+
+/** The ones that are about the whole country, for people outside Chicago. */
+export const NATIONAL_FACTS = GROUP_FACTS.filter((f) => f.title === 'Turnout')

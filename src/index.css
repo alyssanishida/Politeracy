@@ -57,6 +57,13 @@
 @utility hatch-b { background-image: repeating-linear-gradient(-45deg, #ffffff80 0 1px, transparent 1px 8px); }
 
 /* The marks printed along the edge of a real ballot, lit up. */
+/* A real paper sheet: every color inside flips so text stays readable on white. */
+@utility paper {
+  --color-void: #f3f5fa; --color-panel: #ffffff; --color-raised: #e4e8f2; --color-hover: #dbe0ec; --color-line: #07080d33; --color-edge: #5b6273;
+  --color-dim: #41485a; --color-ink: #07080d; --color-blue: #1b3dcc; --color-red: #b3101f;
+  background: #f3f5fa; color: #07080d;
+}
+@utility timing-dark { background: repeating-linear-gradient(90deg, #07080d 0 14px, transparent 14px 40px) 18px 50% / 100% 8px no-repeat; }
 @utility timing-x { background: repeating-linear-gradient(90deg, #ffffff66 0 12px, transparent 12px 36px) 14px 50% / 100% 6px no-repeat; }
 @utility timing-y { background: repeating-linear-gradient(#ffffff66 0 12px, transparent 12px 48px) 50% 16px / 6px 100% no-repeat; }
 .drop { transform: translateY(calc(clamp(0, (var(--p) - .3) / .5, 1) * 460px)); }

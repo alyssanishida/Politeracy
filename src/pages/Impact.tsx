@@ -3,9 +3,9 @@ import { impactRows } from '../components/Bits'
 import { Page } from '../components/Shell'
 import { SourceLink } from '../components/Source'
 import { Sticker } from '../components/Sticker'
-import { Button, Card, LinkButton, Notice, PageTitle, Toggle } from '../components/ui'
+import { Button, Card, LinkButton, Notice, PageTitle, TextLink, Toggle } from '../components/ui'
 import { repository } from '../data'
-import { useAppData, useBallot } from '../data/AppData'
+import { useAppData, usePlace } from '../data/AppData'
 import type { ImpactProfile } from '../data/types'
 
 const FIELDS: { key: keyof ImpactProfile; label: string; options: string[] }[] = [
@@ -16,7 +16,7 @@ const FIELDS: { key: keyof ImpactProfile; label: string; options: string[] }[] =
 const BLANK: ImpactProfile = { income: '', gender: '', race: '' }
 
 export function Impact() {
-  const { group_facts, measures } = useBallot()
+  const { group_facts, measures, place } = usePlace()
   const { user, impact, setImpact } = useAppData()
   const profile = impact ?? BLANK
   const [save, setSave] = useState(user.impact !== null)
@@ -62,12 +62,15 @@ export function Impact() {
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               {impactRows(group_facts, profile).flatMap(({ group, name, value, facts }) => facts.length
                 ? facts.map((f) => <Card key={group + f.title} className="flex flex-col items-start p-6"><p className="font-mono text-sm text-dim">{name}: {value}</p><h3 className="mt-2 text-3xl">{f.title}</h3><p className="mt-3 text-lg">{f.text}</p><p className="mt-2 mb-3 text-dim">Connects to {f.relates_to}.</p><div className="mt-auto"><SourceLink url={f.source_url} /></div></Card>)
-                : [<Card key={group} className="p-6"><p className="font-mono text-sm text-dim">{name}: {value}</p><p className="mt-3 text-lg">We found no Chicago or national voting data for this group in our sources. We leave it blank instead of guessing.</p></Card>])}
+                : [<Card key={group} className="p-6"><p className="font-mono text-sm text-dim">{name}: {value}</p><p className="mt-3 text-lg">We found no {place.city || 'local'} or national data for this group in our sources. We leave it blank instead of guessing.</p></Card>])}
             </div>
           </>
         )}
-        <h3 className="mt-10 text-2xl">What about the {measures.length} citywide questions?</h3>
-        <p className="mt-2 max-w-2xl text-lg text-dim">They are advisory, so the result does not change a law. We found no official study of how they would affect people by income, gender, or race.</p>
+        {measures.length > 0 && <>
+          <h3 className="mt-10 text-3xl">Who your ballot questions could reach</h3>
+          <p className="mt-2 max-w-3xl text-lg text-dim">We found no official study of how these would affect people by income, gender, or race. These are the groups that reports or the wording point to.</p>
+          <ul className="mt-5 grid gap-4 md:grid-cols-2">{measures.map((m) => <Card as="li" key={m.id} className="p-6"><h4 className="text-2xl">Question {m.letter}: {m.title}</h4><ul className="mt-3 list-[square] space-y-2 pl-5 text-lg">{m.groups.map((g) => <li key={g.name}><b className="font-semibold">{g.name}.</b> {g.text}</li>)}</ul><p className="mt-3"><TextLink to={m.id}>Sources and the full breakdown</TextLink></p></Card>)}</ul>
+        </>}
       </section>
     </Page>
   )

@@ -1,0 +1,62 @@
+[
+ {
+  "list": "seats",
+  "where": "AZ-9",
+  "name": "Gosar",
+  "date": "2021-11-17",
+  "kind": "Censure",
+  "by": "U.S. House",
+  "text": "The House voted 223 to 207 to censure Gosar for posting an edited cartoon video. It showed a character with Gosar’s face attacking another member and the president.",
+  "url": "https://clerk.house.gov/Votes/2021379"
+ },
+ {
+  "list": "seats",
+  "where": "CA-28",
+  "name": "Chu",
+  "date": "2014-12-11",
+  "kind": "Letter of reproval",
+  "by": "House Ethics Committee",
+  "text": "The committee said Chu got in the way of its review of campaign work done by office staff. It found that the campaign work happened without Chu knowing.",
+  "url": "https://www.congress.gov/113/crpt/hrpt665/CRPT-113hrpt665.pdf"
+ },
+ {
+  "list": "seats",
+  "where": "MI-12",
+  "name": "Tlaib",
+  "date": "2023-11-07",
+  "kind": "Censure",
+  "by": "U.S. House",
+  "text": "The House voted 234 to 188 to censure Tlaib for statements about Israel and the October 7, 2023, attack by Hamas.",
+  "url": "https://clerk.house.gov/Votes/2023622"
+ },
+ {
+  "list": "seats",
+  "where": "SC-2",
+  "name": "Wilson",
+  "date": "2009-09-15",
+  "kind": "Resolution of disapproval",
+  "by": "U.S. House",
+  "text": "The House voted 240 to 179 to disapprove of Wilson shouting “You lie!” during a speech by the president to Congress.",
+  "url": "https://clerk.house.gov/Votes/2009699"
+ },
+ {
+  "list": "senators",
+  "where": "CA",
+  "name": "Schiff",
+  "date": "2023-06-21",
+  "kind": "Censure",
+  "by": "U.S. House",
+  "text": "The House voted 213 to 209 to censure Schiff, who was then a House member, for statements about investigations of President Trump.",
+  "url": "https://clerk.house.gov/Votes/2023283"
+ },
+ {
+  "list": "senators",
+  "where": "WV",
+  "name": "Justice",
+  "date": "2026-11-10",
+  "kind": "Letter of admonishment",
+  "by": "Senate Ethics Committee",
+  "text": "The committee sent a public letter because a yearly money report for 2025 was not filed on time.",
+  "url": "https://www.ethics.senate.gov/public/_cache/files/15357116-fc28-41a1-954d-a6e52167d7b8/justice---public-letter-of-admonition.pdf"
+ }
+]
