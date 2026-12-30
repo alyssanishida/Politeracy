@@ -17,9 +17,9 @@ export function Home() {
         <div className="mx-auto grid max-w-7xl px-4 md:px-8 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
           <div className="enter relative z-10 flex flex-col justify-center py-12 motion-safe:lg:sticky motion-safe:lg:top-[var(--top)] lg:h-[calc(100dvh-var(--top))]">
             <h1 tabIndex={-1} className="display text-[clamp(4.6rem,min(14vw,20dvh),11rem)]">Know your ballot.</h1>
-            <p className="mt-6 max-w-xl text-xl text-dim">Your dates, races, and measures in plain English. A source for every claim. No one telling you how to vote.</p>
-            <div className="mt-8"><AddressForm onFound={() => go('dashboard')} /></div>
-            {ballot && <p className="mt-4 text-lg">Been here before? <a href="#dashboard" className="inline-block py-1 font-medium text-blue underline decoration-1 underline-offset-4">Go to your {ballot.place.city || ballot.place.state} dates</a></p>}
+            <p className="mt-6 max-w-xl text-xl text-dim">Your dates, races, and measures in plain English, for any U.S. ZIP code. A source for every claim. No one telling you how to vote.</p>
+            <div className="mt-8"><AddressForm onFound={() => go('ballot')} /></div>
+            {ballot && <p className="mt-4 text-lg">Been here before? <a href="#ballot" className="inline-block py-1 font-medium text-blue underline decoration-1 underline-offset-4">Go to your {ballot.local?.city || ballot.place.state} ballot</a></p>}
           </div>
           <BallotDrop />
         </div>
@@ -35,10 +35,10 @@ export function Home() {
 
 /** Counted from the app's own data. */
 function Numbers() {
-  const facts: [number, string][] = [[COVERAGE.states, 'sets of voting rules, for every state and D.C.'], [COVERAGE.mayor, 'people running for Chicago mayor, in ballot order'], [COVERAGE.candidates, 'Chicago candidates in all 50 wards and citywide'], [COVERAGE.sources, 'sources, each one a tap away']]
+  const facts: [number, string][] = [[COVERAGE.zips, 'ZIP codes, each with its own ballot page'], [COVERAGE.members, 'members of Congress, with votes and integrity checks'], [COVERAGE.states, 'sets of voting rules, for every state and D.C.'], [COVERAGE.candidates, 'Chicago candidates for the February 2027 election']]
   return (
     <dl className="grid gap-x-8 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
-      {facts.map(([n, text]) => <div key={text} className="flex flex-col-reverse justify-end border-t border-line pt-4"><dt className="mt-3 max-w-56 text-dim">{text}</dt><dd className="numeral text-8xl sm:text-9xl">{n}</dd></div>)}
+      {facts.map(([n, text]) => <div key={text} className="flex flex-col-reverse justify-end border-t border-line pt-4"><dt className="mt-3 max-w-56 text-dim">{text}</dt><dd className="numeral text-7xl sm:text-8xl">{n.toLocaleString('en-US')}</dd></div>)}
     </dl>
   )
 }
@@ -47,13 +47,14 @@ function Bento() {
   const ask = useAsk()
   const days = daysUntil(COVERAGE.election_day)
   const tiles: { to: string; name: string; text: string; size: string; glow: GlowKind; place: string }[] = [
-    { to: 'dashboard', name: 'Dates', text: days >= 0 ? `Days until Chicago votes on ${longDate(COVERAGE.election_day)}. Any ZIP code gets its own state’s rules.` : 'Your deadlines, countdown, and where to vote.', size: 'lg:col-span-3 lg:row-span-2 min-h-[30rem]', glow: 'sun', place: 'inset-0' },
-    { to: 'ballot', name: 'Ballot', text: 'Every race and measure. Mark private notes.', size: 'lg:col-span-3', glow: 'oval', place: '-top-10 right-0 w-72' },
-    { to: 'measures', name: 'Measures', text: 'What YES and NO do, in plain English.', size: 'lg:col-span-3', glow: 'pair', place: '-top-8 right-0 w-64' },
-    { to: 'candidates', name: 'Candidates', text: 'Backgrounds, positions, and money, side by side.', size: 'lg:col-span-2', glow: 'people', place: '-top-12 left-1/2 w-72 -translate-x-1/2' },
-    { to: 'quiz', name: 'Quiz', text: 'Your views next to each candidate’s stated ones.', size: 'lg:col-span-2', glow: 'dial', place: '-top-4 left-1/2 w-48 -translate-x-1/2' },
+    { to: 'dashboard', name: 'Dates', text: days >= 0 ? `Days until Chicago votes on ${longDate(COVERAGE.election_day)}. Any ZIP code gets its own dates.` : 'Your deadlines, countdown, and where to vote.', size: 'lg:col-span-3 lg:row-span-2 min-h-[30rem]', glow: 'sun', place: 'inset-0' },
+    { to: 'ballot', name: 'My ballot', text: 'Tap a line to open its dates, people, and questions.', size: 'lg:col-span-3', glow: 'oval', place: '-top-10 right-0 w-72' },
+    { to: 'map', name: 'Voting map', text: 'The closest places to vote, on a map.', size: 'lg:col-span-3', glow: 'pair', place: '-top-8 right-0 w-64' },
+    { to: 'measures', name: 'Measures', text: 'What changes, who is for and against, and who could feel it.', size: 'lg:col-span-3', glow: 'check', place: '-top-6 right-0 w-64' },
+    { to: 'candidates', name: 'Candidates', text: 'Backgrounds, votes, money, and integrity checks.', size: 'lg:col-span-3', glow: 'people', place: '-top-12 left-1/2 w-72 -translate-x-1/2' },
+    { to: 'quiz', name: 'Match quiz', text: 'See who lines up with you, and the votes that show why.', size: 'lg:col-span-2', glow: 'dial', place: '-top-4 left-1/2 w-48 -translate-x-1/2' },
     { to: 'impact', name: 'Affects me', text: 'What the data says about people like you. Optional and private.', size: 'lg:col-span-2', glow: 'bars', place: '-top-4 left-1/2 w-52 -translate-x-1/2' },
-    { to: 'guide', name: 'How to vote', text: 'A step-by-step plan, with extra help for first-timers.', size: 'lg:col-span-3', glow: 'check', place: '-top-6 right-0 w-64' },
+    { to: 'guide', name: 'How to vote', text: 'A step-by-step plan, with extra help for first-timers.', size: 'lg:col-span-2', glow: 'check', place: '-top-4 left-1/2 w-52 -translate-x-1/2' },
   ]
   const shell = 'tile rounded-box group relative flex h-full min-h-96 w-full lg:min-h-80 flex-col justify-end border border-line bg-void p-6 text-left hover:border-edge sm:p-7'
   const words = (name: string, text: string) => <span className="relative block"><span className="display flex items-center gap-3 text-5xl">{name}<span aria-hidden className="font-sans text-2xl text-dim transition-transform group-hover:translate-x-1">→</span></span><span className="mt-2 block max-w-md text-lg text-dim">{text}</span></span>
@@ -73,8 +74,8 @@ function Bento() {
           </a>
         </li>
       ))}
-      <li className="lg:col-span-3">
-        <button type="button" onClick={() => ask()} className={shell}>{light('talk', '-top-6 right-0 w-64')}{words('Ask', 'Ask about anything on your ballot. Answers list their sources.')}</button>
+      <li className="lg:col-span-6">
+        <button type="button" onClick={() => ask()} className={shell}>{light('talk', '-top-4 right-0 w-80')}{words('Ask', 'Ask about anything on your ballot. Answers list their sources.')}</button>
       </li>
     </ul>
   )

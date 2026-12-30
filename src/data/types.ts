@@ -36,7 +36,7 @@ export interface Election {
 }
 
 /** An election we know the date of but have no ballot for. */
-export interface UpcomingElection { name: string; election_day: string; note: string; source_url: string }
+export interface UpcomingElection { name: string; election_day: string; note: string; source_url: string; also?: string[] }
 
 export interface Office {
   id: string
@@ -59,6 +59,7 @@ export interface Funding {
   cash: number
   as_of: string
   source_url: string
+  also?: string[]
 }
 
 export interface Candidate {
@@ -74,12 +75,14 @@ export interface Candidate {
   background: string
   experience: { years: string; role: string }[]
   /** Things the person did or proposed, as reported. */
-  record: { text: string; source_url: string }[]
+  record: { text: string; source_url: string; also?: string[] }[]
   website: string | null
   /** Anything unsettled about being on the ballot, or ''. */
   status: string
   funding: Funding | null
   source_url: string
+  /** Other publishers that report the same thing. */
+  also: string[]
 }
 
 export interface Issue { id: string; name: string; statement: string; plain: string; sort_order: number }
@@ -91,6 +94,8 @@ export interface CandidatePosition {
   spectrum_value: number
   summary: string
   source_url: string
+  /** Other publishers that report the same thing. Empty only for a campaign's own written answer. */
+  also: string[]
 }
 
 export interface KeyVote {
@@ -143,6 +148,11 @@ export type GroupKind = 'income' | 'gender' | 'race'
 /** Published data about one group of people. */
 export interface GroupFact { group: GroupKind; value: string; title: string; relates_to: string; text: string; source_url: string }
 
+/** What a named person or group says about a measure, in plain words. */
+export interface Voice { side: 'for' | 'against'; who: string; role: string; says: string; source_url: string }
+/** How a measure could reach one group of people. `kind` says if it was reported or if it is our reading of the wording. */
+export interface GroupEffect { name: string; text: string; kind: 'reported' | 'reading'; source_url: string }
+
 export interface BallotMeasure {
   id: string
   election_id: string
@@ -161,13 +171,82 @@ export interface BallotMeasure {
   cons: string[]
   who: string
   who_source: string | null
+  /** The two-letter state code for a statewide question, or null for a city one. */
+  state: string | null
+  vote_day: string
+  /** What happens next, step by step. */
+  if_passes: string[]
+  if_fails: string[]
+  voices: Voice[]
+  groups: GroupEffect[]
+  /** Anything unsettled about the question, or ''. */
+  status: string
   calculator: Calculator | null
   sources: string[]
 }
 
 export interface Jurisdiction { city: string; county: string; state: string; zip: string; /** How many wards the city council has, or 0. */ wards: number }
 
-export interface StateRules { code: string; name: string; office_url: string; rules: { title: string; text: string; source_url: string }[] }
+export interface StateRules { code: string; name: string; office_url: string; rules: { title: string; text: string; source_url: string; also: string[] }[] }
+
+/** A formal finding: a censure, reprimand, reproval, or admonishment. */
+export interface Finding { date: string; kind: string; by: string; text: string; url: string }
+
+/** A member of Congress. Votes and rates are there only when the official record and Voteview agree. */
+export interface Official {
+  id: string
+  name: string
+  party: string
+  office: string
+  area: string
+  since: number
+  /** Anything about to change, or ''. */
+  note: string
+  bioguide: string | null
+  fec: string | null
+  govtrack: number | null
+  site: string | null
+  phone: string | null
+  /** How many votes were counted, and the share missed. */
+  counted: number | null
+  missed: number | null
+  /** Of the votes where most of one party opposed most of the other, the share cast with their own party. */
+  along: number | null
+  splits: number | null
+  chamber: 'house' | 'senate'
+  /** One letter for each key vote: Y, N, P for present, - for missed. */
+  votes: string
+  findings: Finding[]
+}
+
+export interface Runner { name: string; party: string | null; job: string }
+/** A race with people running in it, where the full ballot is not set yet. */
+export interface Race {
+  id: string
+  name: string
+  area: string
+  level: Level
+  stages: { name: string; day: string }[]
+  people: Runner[]
+  note: string
+  source_urls: string[]
+}
+/** What we know about one ZIP code anywhere in the country. */
+export interface LocalInfo {
+  zip: string
+  city: string
+  county: string
+  /** The county code the map uses, or ''. */
+  fips: string
+  /** Middle of the ZIP code: latitude, longitude. Null for ZIP codes that are only mailboxes. */
+  point: [number, number] | null
+  districts: string[]
+  governor: { name: string; party: string; note: string; source_urls: string[] } | null
+  officials: Official[]
+  /** Members of Congress who are running for something else here, so their votes can be read too. */
+  running: { official: Official; race: string }[]
+  races: Race[]
+}
 
 /** Everything the app needs for one location, loaded in one call. */
 export interface BallotData {
@@ -190,6 +269,7 @@ export interface BallotData {
   issues: Issue[]
   group_facts: GroupFact[]
   sources: Source[]
+  local: LocalInfo | null
 }
 
 export interface ImpactProfile { income: string; gender: string; race: string }

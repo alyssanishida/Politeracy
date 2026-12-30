@@ -2,14 +2,17 @@ import { useMemo, useState } from 'react'
 import { Monogram, candidateLine } from '../components/Bits'
 import { WardPicker } from '../components/WardPicker'
 import { Page } from '../components/Shell'
-import { SourceLink } from '../components/Source'
+import { SourceLink, Sources } from '../components/Source'
 import { Sticker } from '../components/Sticker'
 import { Tabs } from '../components/Tabs'
 import { Button, Card, LinkButton, Notice, OutLink, PageTitle, SpectrumBar, TextLink, type Mark } from '../components/ui'
-import { useAppData, useBallot } from '../data/AppData'
+import { CandidateChecks } from '../components/Integrity'
+import { useAppData, useBallot, usePlace } from '../data/AppData'
+import { PARTY } from '../data/us/congress'
 import type { Candidate, Funding } from '../data/types'
 import { useAsk } from '../lib/ask'
 import { fullDate } from '../lib/dates'
+import { myRaces } from '../lib/mine'
 
 const BALLOT_STATUS = 'https://www.nbcchicago.com/news/local/whos-in-and-whos-out-in-chicagos-mayoral-race-here-are-the-latest-rulings/4032551/'
 const money = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
@@ -23,11 +26,41 @@ function useRace(officeId: string) {
 }
 
 export function Candidates() {
-  const { offices } = useBallot()
+  const b = usePlace()
+  const offices = b.offices.filter((o) => o.election_id)
+  const coming = myRaces(b).filter((r) => !offices.some((o) => o.id === r.id))
   return (
     <Page>
-      <PageTitle intro="Everyone on the official list, grouped by race and in ballot order. Each profile has the same sections in the same order." sticker={<Sticker plain symbol="people" text="MEET EVERY CANDIDATE" />}>Candidates</PageTitle>
-      <Tabs label="Races" tabs={offices.filter((o) => o.election_id).map((o) => ({ name: o.name, body: <RaceGroup officeId={o.id} /> }))} />
+      <PageTitle intro="People running, in ballot order or by last name. Then the people elected to represent you, with their votes and integrity checks." sticker={<Sticker plain symbol="people" text="MEET EVERY CANDIDATE" />}>Candidates</PageTitle>
+      {offices.length > 0 && <Tabs label="Races" tabs={offices.map((o) => ({ name: o.name, body: <RaceGroup officeId={o.id} /> }))} />}
+      <section>
+        <h2 className="display text-5xl">{offices.length ? 'Other races coming up' : 'Races coming up'}</h2>
+        {coming.length ? (
+          <ul className="mt-5 grid gap-4 md:grid-cols-2">
+            {coming.map((r) => (
+              <Card as="li" key={r.id} className="flex flex-col p-6">
+                <h3 className="text-3xl">{r.name}</h3><p className="mt-1 text-dim">{r.area}</p>
+                {r.people.length > 0 && <ul className="mt-4 border-t border-line">{r.people.map((p) => <li key={p.name} className="border-b border-line py-2.5 text-lg"><b className="font-semibold">{p.to ? <TextLink to={p.to}>{p.name}</TextLink> : p.name}</b>{p.detail && <span className="text-dim">. {p.detail}</span>}</li>)}</ul>}
+                <p className="mt-4 mb-3">{r.note}</p>
+                <div className="mt-auto"><Sources urls={r.urls} /></div>
+              </Card>
+            ))}
+          </ul>
+        ) : <div className="mt-5"><Notice title={offices.length ? 'No other races yet' : 'No lists yet'}>We found no other 2027 race for this ZIP code with names that two sources agree on. Small towns often post their lists only on their own sites. <OutLink url={b.rules.office_url}>Check the official {b.rules.name} election site</OutLink></Notice></div>}
+      </section>
+      <section>
+        <h2 className="display text-5xl">Your officials</h2>
+        <ul className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {b.local?.officials.map((o) => (
+            <Card as="li" key={o.id} className="flex flex-col items-start p-6">
+              <div className="flex items-center gap-4"><Monogram name={o.name} className="h-20 w-20 text-4xl" /><div><h3 className="text-2xl">{o.name}</h3><p className="text-dim">{o.office}, {o.area}</p></div></div>
+              <p className="mt-4 mb-5">{PARTY[o.party]}. {o.note || `In this office since ${o.since}.`}</p>
+              <LinkButton to={`official-${o.id}`} className="mt-auto">Votes and checks<span className="sr-only"> for {o.name}</span></LinkButton>
+            </Card>
+          ))}
+          {b.local?.governor && <Card as="li" className="flex flex-col items-start p-6"><div className="flex items-center gap-4"><Monogram name={b.local.governor.name} className="h-20 w-20 text-4xl" /><div><h3 className="text-2xl">{b.local.governor.name}</h3><p className="text-dim">Governor, {b.rules.name}</p></div></div><p className="mt-4 mb-3">{PARTY[b.local.governor.party]}. {b.local.governor.note}</p><div className="mt-auto"><Sources urls={b.local.governor.source_urls} /></div></Card>}
+        </ul>
+      </section>
     </Page>
   )
 }
@@ -64,13 +97,13 @@ function FundingSummary({ funding: f }: { funding: Funding | null }) {
     <div>
       <p className="numeral text-6xl sm:text-8xl">{money(f.cash)}</p>
       <p className="mt-5 text-lg text-dim">Money left to spend as of {fullDate(f.as_of)}. It does not show who gave it, or how much was already spent.</p>
-      <SourceLink url={f.source_url} />
+      <Sources urls={[f.source_url, ...(f.also ?? [])]} />
     </div>
   )
 }
 
 export function CandidateProfile({ id }: { id: string }) {
-  const { candidates, offices, issues, positions, key_votes, ratings } = useBallot()
+  const { candidates, offices, issues, positions, key_votes, ratings, local } = useBallot()
   const { user } = useAppData()
   const ask = useAsk()
   const c = candidates.find((x) => x.id === id)
@@ -108,13 +141,13 @@ export function CandidateProfile({ id }: { id: string }) {
         <section>
           <h2 className="text-3xl">Background and experience</h2>
           <p className="mt-3 text-lg">{c.background}</p>
+          <Sources urls={[c.source_url, ...c.also]} />
           <ul className="mt-4 border-t border-line">
             {c.experience.map((e) => <li key={e.role} className="grid grid-cols-[8.5rem_1fr] gap-3 border-b border-line py-3"><span className="font-mono text-sm font-medium leading-6">{e.years}</span><span>{e.role}</span></li>)}
           </ul>
-          <SourceLink url={c.source_url} />
         </section>
         <section>
-          {c.record.length > 0 && <><h2 className="text-3xl">On the record</h2><ul className="mt-3 mb-8">{c.record.map((x) => <li key={x.text} className="border-b border-line py-3"><p className="text-lg">{x.text}</p><SourceLink short url={x.source_url} /></li>)}</ul></>}
+          {c.record.length > 0 && <><h2 className="text-3xl">On the record</h2><ul className="mt-3 mb-8">{c.record.map((x) => <li key={x.text} className="border-b border-line py-3"><p className="text-lg">{x.text}</p><Sources urls={[x.source_url, ...(x.also ?? [])]} /></li>)}</ul></>}
           <h2 className="text-3xl">Official links</h2>
           <ul className="mt-3 space-y-2">
             <li>{c.website ? <OutLink url={c.website}>Campaign website</OutLink> : 'We found no campaign site in our sources.'}</li>
@@ -134,7 +167,7 @@ export function CandidateProfile({ id }: { id: string }) {
                 <h3 className="text-2xl">{i.name}</h3>
                 <p className="mt-2 text-lg">{p.summary}</p>
                 <p className="mt-4 mb-1 text-base font-medium">“{i.statement}”</p>
-                <div className="mt-auto"><SpectrumBar marks={marks} /><SourceLink url={p.source_url} /></div>
+                <div className="mt-auto"><SpectrumBar marks={marks} />{!p.also.length && <p className="mt-2 text-base text-dim">The campaign’s own written answer.</p>}<Sources urls={[p.source_url, ...p.also]} /></div>
               </article>
             )
           })}
@@ -179,6 +212,7 @@ export function CandidateProfile({ id }: { id: string }) {
               </ul>
             </>}
       </section></> }] : []),
+        ...(c.office_id === 'mayor' ? [{ name: 'Integrity checks', body: <CandidateChecks c={c} official={[...(local?.officials ?? []), ...(local?.running.map((r) => r.official) ?? [])].find((o) => o.name === c.name)} /> }] : []),
         { name: 'Funding', body: <section className="max-w-3xl"><h2 className="mb-6 display text-5xl">Campaign cash</h2><FundingSummary funding={c.funding} /></section> },
       ]} />}
     </Page>

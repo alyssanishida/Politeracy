@@ -1,27 +1,30 @@
 import { Page } from '../components/Shell'
-import { SourceLink } from '../components/Source'
+import { Sources } from '../components/Source'
 import { Sticker } from '../components/Sticker'
 import { Button, Card, LinkButton, Notice, OutLink, PageTitle, Tag, TextLink } from '../components/ui'
 import { COVERAGE } from '../data'
 import { useAppData, usePlace } from '../data/AppData'
 import { daysUntil, fullDate } from '../lib/dates'
+import { myDates } from '../lib/mine'
 import { go } from '../lib/router'
 
-function ExampleBallot() {
+export function ExampleBallot() {
   const { locate } = useAppData()
   return <Button tone="white" onClick={() => locate(COVERAGE.zip).then(() => go('ballot'))}>Open {COVERAGE.place}’s ballot</Button>
 }
 
 /** What any U.S. ZIP code gets: the state's real rules, the official site, and the next elections. */
 export function StateRules() {
-  const { rules, upcoming, place, also_in } = usePlace()
+  const ballot = usePlace()
+  const { rules, place, also_in } = ballot
+  const dates = myDates(ballot)
   const inState = rules.code === 'DC' ? 'D.C.' : rules.name
   return (
     <Page>
       <PageTitle intro={<>ZIP code {place.zip}, {rules.name}. <TextLink to="home">Change location</TextLink></>} sticker={<Sticker symbol="calendar" text="KNOW THE RULES" />}>Voting in {inState}</PageTitle>
       {also_in.length > 0 && <Notice title="This ZIP code crosses a state line">Part of {place.zip} is in {also_in.join(' and ')}. If you live there, its rules apply to you instead. Find them at <OutLink url="https://vote.gov/">vote.gov</OutLink>.</Notice>}
       <section aria-label="Voting rules" className="grid gap-4 md:grid-cols-2">
-        {rules.rules.map((r) => <Card key={r.title} className="flex flex-col p-6"><h2 className="text-3xl">{r.title}</h2><p className="mt-3 mb-4 text-lg text-dim">{r.text}</p><div className="mt-auto"><SourceLink url={r.source_url} /></div></Card>)}
+        {rules.rules.map((r) => <Card key={r.title} className="flex flex-col p-6"><h2 className="text-3xl">{r.title}</h2><p className="mt-3 mb-4 text-lg text-dim">{r.text}</p><div className="mt-auto"><Sources label={r.text.includes('differ') ? 'Sources' : undefined} urls={[r.source_url, ...r.also]} /></div></Card>)}
       </section>
       <section className="rounded-box foil-edge border border-line bg-raised p-6 sm:p-8">
         <h2 className="text-3xl">Check your dates and polling place</h2>
@@ -29,10 +32,11 @@ export function StateRules() {
         <OutLink button url={rules.office_url}>{inState} election site</OutLink>
       </section>
       <section>
-        <h2 className="display text-5xl">Next big elections</h2>
+        <h2 className="display text-5xl">Your next elections</h2>
         <ol className="rounded-box mt-5 border border-line bg-panel">
-          {upcoming.map((e) => <li key={e.name} className="grid items-center gap-4 border-b border-line p-6 last:border-b-0 md:grid-cols-[1fr_auto]"><div><h3 className="text-2xl">{e.name}</h3><p className="font-mono text-base">{fullDate(e.election_day)}</p><p className="mt-2 text-dim">{e.note}</p><SourceLink url={e.source_url} /></div><Tag>{daysUntil(e.election_day)} days away</Tag></li>)}
+          {dates.map((d) => <li key={d.day + d.title} className="grid items-center gap-4 border-b border-line p-6 last:border-b-0 md:grid-cols-[1fr_auto]"><div><h3 className="text-2xl">{d.title}</h3><p className="font-mono text-base">{fullDate(d.day)}</p><p className="mt-2 text-dim">{d.text}</p><Sources urls={d.urls} /></div><Tag>{daysUntil(d.day)} days away</Tag></li>)}
         </ol>
+        <p className="mt-4"><TextLink to="ballot">Back to my ballot</TextLink></p>
       </section>
       <NoBallotNote />
     </Page>

@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import type { AssistantReply } from '../lib/assistant'
 import { loadBallot } from './loadBallot'
 import { localUser } from './localUser'
-import { stateBallot, zipFrom } from './place'
+import { stateBallot, withLocal, zipFrom } from './place'
 import type { Repository } from './repository'
 import { EMPTY_USER, type UserData } from './types'
 
@@ -35,7 +35,7 @@ export function supabaseRepository(url: string, key: string): Repository {
     async findBallot(input, ward) {
       // The street address never leaves the browser.
       const zip = zipFrom(input)
-      return (await loadBallot(db, zip, ward)) ?? stateBallot(zip)
+      return withLocal((await loadBallot(db, zip, ward)) ?? stateBallot(zip))
     },
     async loadUser() {
       const local = await localUser.load()

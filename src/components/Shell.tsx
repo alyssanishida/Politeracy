@@ -6,11 +6,12 @@ import { OutLink } from './ui'
 
 /** One tab for each feature. The feature list on the first page uses the same names. */
 const NAV = [
-  { to: 'dashboard', label: 'Dates', pages: ['dashboard'] },
-  { to: 'ballot', label: 'Ballot', pages: ['ballot', 'quick'] },
+  { to: 'ballot', label: 'My ballot', pages: ['ballot', 'quick'] },
+  { to: 'map', label: 'Voting map', pages: ['map'] },
   { to: 'measures', label: 'Measures', pages: ['measures', 'measure'] },
-  { to: 'candidates', label: 'Candidates', pages: ['candidates', 'candidate', 'compare'] },
-  { to: 'quiz', label: 'Quiz', pages: ['quiz', 'results'] },
+  { to: 'quiz', label: 'Match quiz', pages: ['quiz', 'results'] },
+  { to: 'candidates', label: 'Candidates', pages: ['candidates', 'candidate', 'compare', 'official'] },
+  { to: 'dashboard', label: 'Dates', pages: ['dashboard'] },
   { to: 'impact', label: 'Affects me', pages: ['impact'] },
   { to: 'guide', label: 'How to vote', pages: ['guide', 'words'] },
 ]
@@ -54,7 +55,7 @@ export function Shell({ route, onAsk, children }: { route: Route; onAsk: () => v
           <div className="relative mx-auto flex max-w-7xl items-center gap-6 px-4 py-10 md:gap-10 md:px-8">
             <Sticker symbol="voted" text="EVERY VOTE COUNTS" className="h-28 w-28 -rotate-6 max-sm:hidden md:h-40 md:w-40" />
             <div>
-              <p className="max-w-2xl text-dim">PoLiteracy is nonpartisan. It shows what is on your ballot, never how to vote. Facts were checked on December 29, 2026, and things can change. Confirm dates and rules with your election office or at <OutLink url="https://vote.gov/">vote.gov</OutLink>.</p>
+              <p className="max-w-2xl text-dim">PoLiteracy is nonpartisan. It shows what is on your ballot, never how to vote. Facts were checked on December 29 and 30, 2026, and things can change. Confirm dates and rules with your election office or at <OutLink url="https://vote.gov/">vote.gov</OutLink>.</p>
               <ul className="mt-2 flex flex-wrap gap-x-6 font-medium">
                 {FOOTER.map(([to, label]) => (
                   <li key={to}><a href={`#${to}`} className="inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 hover:decoration-2">{label}</a></li>

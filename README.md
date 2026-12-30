@@ -2,7 +2,16 @@
 
 A nonpartisan voter-information app: key dates, a sample ballot in plain English, candidate profiles, a step-by-step voting plan, an issue quiz, and an assistant that explains but never tells anyone how to vote.
 
-**All content is real U.S. data, checked on December 29, 2026.** Chicago ZIP codes get the full February 23, 2027 ballot. Every other U.S. ZIP code gets its state's voting rules and next elections, but no ballot yet. The data is a snapshot: petition challenges were still open, so check it against the Chicago Board of Election Commissioners before you share it.
+**All content is real U.S. data, checked on December 29 and 30, 2026.** A fact goes in only when at least two sources agree on it. The exceptions are labeled in the app: a campaign's own written answers, and opinions with the name of the person who holds them.
+
+| What | Where it works |
+| --- | --- |
+| My ballot, dates, state voting rules, members of Congress, governor, votes, integrity checks, quiz, map | Every U.S. ZIP code |
+| Races with candidate names | Chicago (full ballot), plus 2027 statewide races and big-city mayors where two sources agree |
+| Measures | Chicago's three questions and the statewide questions set for 2027 so far (Oklahoma and Louisiana) |
+| Early voting pins on the map | Chicago |
+
+The data is a snapshot. Candidate lists, court cases, and voting places will change.
 
 ## Run it
 
@@ -24,13 +33,24 @@ npm run build -- --mode preview   # one self-contained file in dist-preview/
 | `src/index.css` | Colors, type, and foil |
 | `src/data/repository.ts` | The one interface between screens and data |
 | `src/data/us` | Real U.S. data, with every source listed in `sources.ts` |
+| `src/data/us/congress.json`, `zips.json`, `counties.json`, `chicago-map.json` | Data files made by `scripts/data` |
+| `src/data/us/races.ts`, `local.ts` | 2027 races, and who represents each ZIP code |
 | `src/data/place.ts` | Turns a ZIP code into a ballot or a state's rules |
 | `src/lib/quick.ts` | The quick ballot and copied notes |
 | `src/lib/reading.ts` | The reading-level estimate |
-| `src/lib/alignment.ts` | How the quiz score is worked out |
+| `src/lib/alignment.ts`, `match.ts` | How the quiz score is worked out, and who is compared |
+| `src/pages/VotingMap.tsx`, `src/lib/geo.ts` | The map. It is drawn from our own files, so no map service learns where someone looked |
 | `supabase/functions/_shared/assistant.ts` | The assistant's neutrality rules |
 
 To use a real civic-data service, write a new file that implements `Repository` and return it from `src/data/index.ts`.
+
+## Update the data
+
+`scripts/data` holds the Python scripts that build the data files. Each one lists the downloads it needs at the top. Votes come from Voteview and are kept only where they match the official House and Senate records. District lines are the Census files for the Congress that starts in January 2027. County outlines come from [us-atlas](https://github.com/topojson/us-atlas) (ISC license, Michael Bostock).
+
+## Turn on exact voting places
+
+Google's Civic Information API gives the voting places for a street address, in the weeks before an election. Get a free key, limit it to your site's address, and set `VITE_GOOGLE_CIVIC_KEY` before you build. The map then shows an address box that says the address goes to Google. It needs a real website, because the shared demo page can't call other sites. We tested how the reply is read, but not the live service.
 
 ## Turn on Supabase
 
@@ -48,7 +68,8 @@ The tables and access rules were tested on a local Postgres 16 database, and the
 
 - Every claim has a source link. The database rejects a position, vote, or measure without one.
 - Red and blue are for the interface: red for deadlines and alerts, blue for things you can use. Decoration always holds both colors at once. Never use either for a party, a candidate, or YES/NO.
-- Candidates always appear in ballot order, never ranked by quiz score.
+- Candidates appear in ballot order, or by last name when that is not set. Quiz results start in that order too, and sort by match only when the person turns that on.
+- There is no single integrity score. Each check stands alone, says what it can't show, and leaves out open cases.
 - Group ratings always say what the group wants, and each officeholder gets ratings from more than one side.
 - The app shows words next to votes but never says whether they match.
 - Plain summaries stay at an 8th-grade level or below. A test checks this.

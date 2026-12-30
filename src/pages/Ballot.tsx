@@ -1,34 +1,66 @@
 import { useState, type ReactNode } from 'react'
 import { OfficeExplainer, candidateLine } from '../components/Bits'
+import { BallotSheet } from '../components/BallotSheet'
 import { Page } from '../components/Shell'
 import { SourceLink } from '../components/Source'
 import { Sticker } from '../components/Sticker'
 import { WardPicker } from '../components/WardPicker'
 import { Tabs } from '../components/Tabs'
-import { Button, LinkButton, PageTitle, Tag, TextLink } from '../components/ui'
-import { useAppData, useBallot } from '../data/AppData'
+import { Button, LinkButton, Notice, OutLink, PageTitle, Tag, TextLink } from '../components/ui'
+import { COVERAGE } from '../data'
+import { useAppData, useBallot, usePlace } from '../data/AppData'
 import type { BallotMeasure, Office } from '../data/types'
 import { ballotItems, isMeasure, notesText } from '../lib/quick'
+import { ExampleBallot } from './StateRules'
 
 const LEVEL = { local: 'Local', state: 'State', national: 'National' }
 const TOPICS = ['Schools', 'Housing', 'Transportation', 'Public safety']
 
+/** The main tab. Any ZIP code gets the sheet, and a place with its full list also gets ovals to mark. */
 export function Ballot() {
+  const ballot = usePlace()
+  const local = ballot.local
+  return (
+    <Page>
+      <PageTitle intro={<>Tap an oval, then tap a line to open it. {ballot.election ? 'Mark private notes below.' : ''} <TextLink to="home">Change location</TextLink></>}
+        sticker={<Sticker symbol="oval" text="MARK YOUR BALLOT" />}>My ballot</PageTitle>
+      <BallotSheet />
+      {ballot.also_in.length > 0 && <Notice title="This ZIP code crosses a state line">Part of {ballot.place.zip} is in {ballot.also_in.join(' and ')}. This page shows {ballot.rules.name}. If you live on the other side, enter a nearby ZIP code there.</Notice>}
+      {ballot.election ? <FullBallot /> : (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Notice title="What is not here yet">
+            <p>We don’t have a full local ballot for {local?.city || ballot.place.zip}. Towns and counties post their own lists, and no free source covers them all. We leave out anything that two sources don’t agree on.</p>
+            <p className="mt-2"><OutLink url={ballot.rules.office_url}>Check the official {ballot.rules.name} election site</OutLink></p>
+          </Notice>
+          <Notice title="Want to see a full ballot?">
+            <p>{COVERAGE.place} has every race and question for its {COVERAGE.year} city election. Opening it changes your location.</p>
+            <div className="mt-3"><ExampleBallot /></div>
+          </Notice>
+        </div>
+      )}
+      <div className="grid gap-4 md:grid-cols-3">
+        {[['map', 'Voting map', 'Places to vote near you.'], ['measures', 'Measures', 'What each question would change.'], ['quiz', 'Match quiz', 'See who lines up with your views, and why.']].map(([to, name, text]) => (
+          <a key={to} href={`#${to}`} className="tile rounded-box group border border-line bg-panel p-6 hover:border-edge"><span className="display block text-4xl">{name} <span aria-hidden className="font-sans text-2xl text-dim">→</span></span><span className="mt-2 block text-lg text-dim">{text}</span></a>
+        ))}
+      </div>
+    </Page>
+  )
+}
+
+function FullBallot() {
   const ballot = useBallot()
   const { user } = useAppData()
   const items = ballotItems(ballot)
   const marked = items.filter((i) => user.ballot[i.id] && user.ballot[i.id] !== 'undecided').length
-  const ready = marked === items.length
   return (
-    <Page>
-      <PageTitle intro="Your races and citywide questions. Fill in an oval to save a private note. It is not a vote."
-        sticker={ready ? <Sticker symbol="check" text="READY TO VOTE" /> : <Sticker symbol="oval" text="MARK YOUR BALLOT" />}>Your sample ballot</PageTitle>
-      <Tabs label="Your ballot" tabs={[
+    <section>
+      <h2 className="display mb-5 text-5xl">Fill it in</h2>
+      <Tabs label="Fill in your ballot" tabs={[
         { name: 'Mark my ballot', body: <Contests items={items} marked={marked} /> },
         { name: 'What each office does', body: <OfficeTopics /> },
         { name: 'Take my notes', body: <Notes /> },
       ]} />
-    </Page>
+    </section>
   )
 }
 
