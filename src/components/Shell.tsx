@@ -49,7 +49,7 @@ export function Shell({ route, onAsk, children }: { route: Route; onAsk: () => v
         {/* The box. Its back edge sits behind the sheet and its front covers the sheet, so the page slides into the slot. */}
         <div aria-hidden className="mx-auto h-9 max-w-[84rem] rounded-t-[28px] border border-b-0 border-line bg-raised" />
         <div className="relative z-10 min-h-[var(--feed)] border-t border-line bg-panel">
-          <div aria-hidden className="foil mx-auto h-[3px] max-w-[82rem] rounded-pill shadow-[0_0_50px_10px_#6f8cff40]" />
+          <div aria-hidden className="foil mx-auto h-[3px] max-w-[82rem] rounded-pill shadow-[0_0_50px_10px_#4a74ff40]" />
           <div aria-hidden className="absolute inset-0 overflow-hidden"><Glow kind="dome" className="absolute -right-24 -bottom-60 w-[30rem] opacity-80 max-lg:hidden" /></div>
           <div className="relative mx-auto flex max-w-7xl items-center gap-6 px-4 py-10 md:gap-10 md:px-8">
             <Sticker symbol="voted" text="EVERY VOTE COUNTS" className="h-28 w-28 -rotate-6 max-sm:hidden md:h-40 md:w-40" />

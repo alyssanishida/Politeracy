@@ -47,7 +47,7 @@ The tables and access rules were tested on a local Postgres 16 database, and the
 ## Rules to keep
 
 - Every claim has a source link. The database rejects a position, vote, or measure without one.
-- Red and blue are for the interface: red for deadlines and alerts, blue for things you can use. Never for a party, a candidate, or YES/NO.
+- Red and blue are for the interface: red for deadlines and alerts, blue for things you can use. Decoration always holds both colors at once. Never use either for a party, a candidate, or YES/NO.
 - Candidates always appear in ballot order, never ranked by quiz score.
 - Group ratings always say what the group wants, and each officeholder gets ratings from more than one side.
 - The app shows words next to votes but never says whether they match.

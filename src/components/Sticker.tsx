@@ -20,12 +20,12 @@ const SYMBOLS: Record<StickerSymbol, ReactNode> = {
   voted: <g><path d={STAR} fill="currentColor" transform="translate(29 14) scale(.42)" /><text x="50" y="62" textAnchor="middle" fontSize="19" fontWeight="600" letterSpacing="-1" fill="currentColor">I voted</text></g>,
 }
 
-const FOIL = ['#ff7a3d', '#ffb257', '#5fe6b8', '#2fc9ff', '#6f8cff', '#d45cff']
+const FOIL = ['#ff4352', '#ff8a8a', '#fff1f0', '#cfdcff', '#7d9dff', '#4a74ff']
 const SILVER = ['#ffffff', '#aab1c2', '#eef1f7', '#8f97a9', '#dfe3ec', '#a4abbc']
 
 /**
- * A round "I voted" style sticker in hologram foil. It is decoration, so screen readers skip it.
- * The foil holds every color. Use plain, the silver one, near anything about a candidate.
+ * A round "I voted" style sticker in red, white, and blue foil. It is decoration, so screen readers skip it.
+ * The foil always holds both colors. Use plain, the silver one, near anything about a candidate.
  */
 export function Sticker({ symbol, text, plain = false, className = '' }: { symbol: StickerSymbol; text: string; plain?: boolean; className?: string }) {
   const id = useId()
