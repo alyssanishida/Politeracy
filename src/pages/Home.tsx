@@ -108,7 +108,7 @@ function BallotDrop() {
         <svg viewBox="0 0 600 720" className="relative h-full max-h-[780px] w-full overflow-visible">
           <defs>
             <clipPath id="slot"><rect x="0" y="-400" width="600" height="894" /></clipPath>
-            <linearGradient id="foil" x1="0" x2="1">{['#ff7a3d', '#ffb257', '#5fe6b8', '#2fc9ff', '#6f8cff', '#d45cff'].map((c, i) => <stop key={c} offset={i / 5} stopColor={c} />)}</linearGradient>
+            <linearGradient id="foil" x1="0" x2="1">{['#ff4352', '#ff8a8a', '#fff1f0', '#cfdcff', '#7d9dff', '#4a74ff'].map((c, i) => <stop key={c} offset={i / 5} stopColor={c} />)}</linearGradient>
             <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#262c3b" /><stop offset="1" stopColor="#0c0e15" /></linearGradient>
             <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#a9c0ff" stopOpacity=".5" /><stop offset="1" stopColor="#a9c0ff" stopOpacity="0" /></linearGradient>
             <filter id="blur" x="-50%" y="-300%" width="200%" height="700%"><feGaussianBlur stdDeviation="16" /></filter>

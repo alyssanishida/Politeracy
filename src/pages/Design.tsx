@@ -40,7 +40,7 @@ export function Design() {
       </section>
       <section>
         <h2 className="text-3xl">Stickers</h2>
-        <p className="mt-2 max-w-2xl text-lg">Decoration only. The foil and the glowing shapes mix many colors, so no one color stands out. Pages about candidates use the silver one.</p>
+        <p className="mt-2 max-w-2xl text-lg">Decoration only. The foil and the glowing shapes always hold red and blue together, so neither one stands alone. Pages about candidates use the silver one.</p>
         <div className="mt-5 flex flex-wrap gap-6">
           <Sticker className="h-32 w-32" symbol="voted" text="EVERY VOTE COUNTS" /><Sticker className="h-32 w-32" symbol="check" text="READY TO VOTE" /><Sticker className="h-32 w-32" symbol="box" text="MAKE A PLAN" /><Sticker className="h-32 w-32" plain symbol="people" text="MEET EVERY CANDIDATE" />
         </div>
