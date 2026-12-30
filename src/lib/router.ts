@@ -2,10 +2,10 @@ import { useSyncExternalStore } from 'react'
 
 /** Routes are plain #names (letters, digits, hyphens), for example #ballot or #candidate-dana-okafor. */
 export type Route =
-  | { page: 'home' | 'dashboard' | 'ballot' | 'candidates' | 'quiz' | 'results' | 'impact' | 'account' | 'design' | 'guide' | 'words' | 'quick' | 'measures' | 'map' | 'not-found' }
+  | { page: 'home' | 'dashboard' | 'ballot' | 'candidates' | 'quiz' | 'results' | 'impact' | 'account' | 'design' | 'guide' | 'words' | 'quick' | 'measures' | 'map' | 'more' | 'offices' | 'notes' | 'not-found' }
   | { page: 'candidate' | 'compare' | 'measure' | 'official'; id: string }
 
-const SIMPLE = ['dashboard', 'ballot', 'candidates', 'quiz', 'results', 'impact', 'account', 'design', 'guide', 'words', 'quick', 'measures', 'map'] as const
+const SIMPLE = ['dashboard', 'ballot', 'candidates', 'quiz', 'results', 'impact', 'account', 'design', 'guide', 'words', 'quick', 'measures', 'map', 'more', 'offices', 'notes'] as const
 
 export function parseRoute(hash: string): Route {
   const name = hash.replace(/^#/, '')

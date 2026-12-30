@@ -34,7 +34,7 @@
 @layer base {
   :root { color-scheme: dark; --foil: linear-gradient(100deg, #ff4352, #ff8a8a 20%, #fff1f0 42%, #cfdcff 58%, #7d9dff 80%, #4a74ff); }
   /* --top is the height of the sticky header. --feed is how much blank sheet slides into the box at the end of a page. */
-  html { --top: 114px; --feed: 220px; scroll-padding-top: calc(var(--top) + 16px); background: var(--color-void); }
+  html { --stick: 60px; --top: 114px; --feed: 220px; scroll-padding-top: calc(var(--top) + 16px); background: var(--color-void); }
   @media (width >= 64rem) { html { --top: 65px; } }
   body { @apply text-ink font-sans; font-size: 17px; line-height: 1.55; overflow-x: clip; }
   h1, h2, h3 { font-weight: 500; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }

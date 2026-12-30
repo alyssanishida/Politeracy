@@ -1,4 +1,5 @@
 import { cloneElement, useId, useState, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from 'react'
+import { APP } from '../lib/format'
 
 const TONES = {
   blue: 'border-transparent bg-blue text-void',
@@ -36,6 +37,12 @@ export function Tag({ children, tone = 'white' }: { children: ReactNode; tone?: 
 }
 
 export function PageTitle({ children, intro, sticker }: { children: ReactNode; intro?: ReactNode; sticker?: ReactElement<{ className?: string }> }) {
+  if (APP) return (
+    <header>
+      <div className="flex items-start justify-between gap-3"><h1 tabIndex={-1} className="display pt-1 text-[2.9rem]">{children}</h1>{sticker && cloneElement(sticker, { className: 'h-18 w-18 shrink-0 rotate-6' })}</div>
+      {intro && <div className="mt-3 text-base text-dim">{intro}</div>}
+    </header>
+  )
   return (
     <header className={`relative pb-2 ${sticker ? 'sm:min-h-44 sm:pr-52' : ''}`}>
       <h1 tabIndex={-1} className="display text-[clamp(2.6rem,8vw,5.6rem)]">{children}</h1>

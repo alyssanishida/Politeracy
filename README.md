@@ -24,6 +24,18 @@ npm run build      # website files in dist/
 npm run build -- --mode preview   # one self-contained file in dist-preview/
 ```
 
+## Two formats: website and phone app
+
+Both formats share the same data, quiz math, and wording. `src/lib/format.ts` says which one is being built, and `src/app` holds the parts only the phone app has: bottom tabs, a back button, slide-up panels, and its own welcome, ballot, and map screens.
+
+```sh
+npm run dev:app      # try the phone app
+npm run build:app    # phone app files in dist-app/
+npm run build -- --mode app-preview   # one self-contained file in dist-app-preview/
+```
+
+Put `dist-app` at the root of its own address, such as `app.example.com`. People can then open it on a phone and choose **Add to Home Screen** to get an icon and a full-screen app. It needs an internet connection to open, and it is not in the App Store or Google Play.
+
 ## Where things are
 
 | Folder | What is in it |

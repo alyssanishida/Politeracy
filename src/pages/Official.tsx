@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { APP } from '../lib/format'
 import { Monogram } from '../components/Bits'
 import { OfficialChecks } from '../components/Integrity'
 import { Page } from '../components/Shell'
@@ -20,13 +21,13 @@ export function OfficialProfile({ id }: { id: string }) {
   return (
     <Page>
       <header className="rounded-box grid border border-line bg-panel shadow-lift md:grid-cols-[auto_1fr]">
-        <Monogram name={o.name} className="h-40 w-full border-0 border-b text-[6rem] leading-none md:h-full md:min-h-72 md:w-72 md:border-r md:border-b-0 md:text-[9rem]" />
+        <Monogram name={o.name} className={APP ? 'mt-5 ml-5 h-20 w-20 text-4xl' : "h-40 w-full border-0 border-b text-[6rem] leading-none md:h-full md:min-h-72 md:w-72 md:border-r md:border-b-0 md:text-[9rem]"} />
         <div className="flex flex-col gap-5 p-5 sm:p-8">
           <div>
             <h1 tabIndex={-1} className="display text-[clamp(2.6rem,6.5vw,5rem)]">{o.name}</h1>
             <p className="mt-3 text-xl font-medium">{o.office}, {o.area}</p>
           </div>
-          <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
+          <dl className={`grid gap-x-6 gap-y-2 ${APP ? 'grid-cols-[auto_1fr]' : 'sm:grid-cols-[auto_1fr]'}`}>
             <dt className="font-semibold">Party</dt><dd>{PARTY[o.party]}</dd>
             <dt className="font-semibold">In this office since</dt><dd>{o.since}</dd>
             {o.phone && <><dt className="font-semibold">Washington office</dt><dd><a className="inline-block py-1 font-medium text-blue underline underline-offset-4" href={`tel:+1-${o.phone}`}>{o.phone}</a></dd></>}

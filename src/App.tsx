@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AskPanel } from './components/AskPanel'
+import { AppShell } from './app/AppShell'
+import { AppBallot, AppMap, More, Welcome } from './app/screens'
 import { AddressForm } from './components/AddressForm'
 import { Page, Shell } from './components/Shell'
 import { LinkButton, Notice, PageTitle } from './components/ui'
 import { useAppData } from './data/AppData'
 import { AskContext } from './lib/ask'
+import { APP } from './lib/format'
 import { parseRoute, useHash, type Route } from './lib/router'
 import { Account } from './pages/Account'
-import { Ballot } from './pages/Ballot'
+import { Ballot, Notes, OfficeTopics } from './pages/Ballot'
 import { CandidateProfile, Candidates, Compare } from './pages/Candidates'
 import { Dashboard } from './pages/Dashboard'
 import { Design } from './pages/Design'
@@ -24,12 +27,15 @@ import { NoBallot, StateRules } from './pages/StateRules'
 function screen(route: Route): ReactNode {
   switch (route.page) {
     case 'dashboard': return <Dashboard />
-    case 'ballot': return <Ballot />
+    case 'ballot': return APP ? <AppBallot /> : <Ballot />
     case 'candidates': return <Candidates />
     case 'candidate': return <CandidateProfile id={route.id} />
     case 'compare': return <Compare key={route.id} id={route.id} />
     case 'official': return <OfficialProfile key={route.id} id={route.id} />
-    case 'map': return <VotingMap />
+    case 'map': return APP ? <AppMap /> : <VotingMap />
+    case 'offices': return <Page><PageTitle>What each office does</PageTitle><OfficeTopics /></Page>
+    case 'notes': return <Page><PageTitle>My notes</PageTitle><Notes /></Page>
+    case 'more': return <More />
     case 'measures': return <Measures />
     case 'measure': return <Measures key={route.id} id={route.id} />
     case 'guide': return <Guide />
@@ -44,8 +50,8 @@ function screen(route: Route): ReactNode {
 }
 
 /** Pages that work with only a state's rules. */
-const ANY_PLACE = ['home', 'design', 'account', 'words', 'ballot', 'map', 'measures', 'measure', 'candidates', 'official', 'quiz', 'results', 'impact', 'not-found']
-const OPEN_PAGES = ['home', 'design', 'account', 'not-found']
+const ANY_PLACE = ['home', 'design', 'account', 'words', 'ballot', 'map', 'measures', 'measure', 'candidates', 'official', 'quiz', 'results', 'impact', 'more', 'not-found']
+const OPEN_PAGES = ['home', 'more', 'design', 'account', 'not-found']
 
 export default function App() {
   const hash = useHash()
@@ -62,8 +68,12 @@ export default function App() {
     document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
   }, [hash])
 
+  // The app opens on the ballot once it knows where someone votes.
+  useEffect(() => { if (APP && ready && ballot && !window.location.hash) window.location.replace('#ballot') }, [ready, ballot])
+  const Frame = APP ? AppShell : Shell
+
   let body: ReactNode
-  if (route.page === 'home') body = <Home />
+  if (route.page === 'home') body = APP ? <Welcome /> : <Home />
   else if (route.page === 'design') body = <Design />
   else if (!ready) body = <Page><p role="status" className="text-2xl font-medium">Loading your ballot…</p></Page>
   else if (!ballot && !OPEN_PAGES.includes(route.page)) {
@@ -73,10 +83,10 @@ export default function App() {
 
   return (
     <AskContext value={openAsk}>
-    <Shell route={route} onAsk={() => openAsk()}>
+    <Frame route={route} onAsk={() => openAsk()}>
       {saveError && <Notice tone="red" title="Not saved">{saveError}</Notice>}
       {body}
-    </Shell>
+    </Frame>
     <AskPanel open={ask.open} seed={ask.seed} onClose={() => setAsk({ open: false, seed: '' })} />
     </AskContext>
   )

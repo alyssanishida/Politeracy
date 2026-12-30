@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 dist-preview
 .env
+
+dist-app
+dist-app-preview

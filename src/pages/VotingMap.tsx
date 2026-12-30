@@ -9,8 +9,8 @@ import { SITES, SITE_SOURCES, UNSURE_WARDS } from '../data/us/sites'
 import { canLookUp, lookUpPlaces, type Place } from '../lib/civic'
 import { countyShapes, miles, project, type CountyFile, type CountyShape, type Point } from '../lib/geo'
 
-const FIND = 'https://www.nass.org/can-i-vote/find-your-polling-place'
-const directions = (address: string) => `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', destination: address })}`
+export const FIND = 'https://www.nass.org/can-i-vote/find-your-polling-place'
+export const directions = (address: string) => `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', destination: address })}`
 
 interface Pin { key: string; label: string; name: string; point: Point }
 interface City { zips: Record<string, number[][]>; roads: Record<string, number[][]> }
@@ -28,22 +28,30 @@ async function loadShapes(state: string, center: Point, chicago: boolean): Promi
   return { counties: shapes, near, city }
 }
 
-export function VotingMap() {
+export interface SiteRow { key: string; kind: string; name: string; address: string; hours: string; point: Point | null; far: number | null }
+
+/** Voting places near this ZIP code, closest first. */
+export function useSites() {
   const b = usePlace()
   const point = b.local?.point ?? null
   const chicago = b.place.city === 'Chicago'
   const [found, setFound] = useState<Place[] | null>(null)
-  const [picked, setPicked] = useState<string | null>(null)
-  const sites = useMemo(() => {
+  const sites = useMemo<SiteRow[]>(() => {
     const from = point ?? [41.882, -87.6278] as Point
     const list = found ? found.map((p, i) => ({ key: `f${i}`, kind: p.kind, name: p.name, address: p.address, hours: p.hours, point: p.point }))
       : chicago ? SITES.map((s, i) => ({ key: `s${i}`, kind: s.ward ? `Ward ${s.ward}` : 'Downtown', name: s.name, address: `${s.address}, Chicago, IL`, hours: '', point: s.point })) : []
     return list.map((s) => ({ ...s, far: s.point ? miles(from, s.point) : null })).sort((x, y) => (x.far ?? 1e9) - (y.far ?? 1e9))
   }, [found, chicago, point])
+  return { sites, point, chicago, found, setFound, state: b.rules.code === 'DC' ? 'D.C.' : b.rules.name }
+}
+
+export function VotingMap() {
+  const b = usePlace()
+  const { sites, point, chicago, found, setFound, state } = useSites()
+  const [picked, setPicked] = useState<string | null>(null)
   const [all, setAll] = useState(false)
   const shown = all ? sites : sites.slice(0, 8)
   const pins = shown.flatMap((s, i): Pin[] => (s.point ? [{ key: s.key, label: String(i + 1), name: s.name, point: s.point }] : []))
-  const state = b.rules.code === 'DC' ? 'D.C.' : b.rules.name
   return (
     <Page>
       <PageTitle intro={<>{chicago ? 'Early voting places closest to you. In Chicago, you can vote early at any of them.' : `Where ${b.place.zip} is, and how to find your voting place in ${state}.`} <TextLink to="home">Change location</TextLink></>} sticker={<Sticker symbol="box" text="FIND YOUR BALLOT BOX" />}>Voting map</PageTitle>
@@ -91,7 +99,7 @@ export function VotingMap() {
   )
 }
 
-function Lookup({ onFound }: { onFound: (places: Place[]) => void }) {
+export function Lookup({ onFound }: { onFound: (places: Place[]) => void }) {
   const [address, setAddress] = useState('')
   const [status, setStatus] = useState('')
   const submit = async (e: React.FormEvent) => {
@@ -114,12 +122,16 @@ function Lookup({ onFound }: { onFound: (places: Place[]) => void }) {
 }
 
 /** Our own map: official outlines, no outside map service, so no one else learns where you looked. */
-function SiteMap({ center, state, home, zip, pins, chicago, picked, onPick }: { center: Point; state: string; home: string; zip: string; pins: Pin[]; chicago: boolean; picked: string | null; onPick: (key: string) => void }) {
+export function SiteMap({ fill = false, center, state, home, zip, pins, chicago, picked, onPick }: { /** Take up the whole screen, with pinch to zoom, as in the phone app. */ fill?: boolean; center: Point; state: string; home: string; zip: string; pins: Pin[]; chicago: boolean; picked: string | null; onPick: (key: string) => void }) {
   const [shapes, setShapes] = useState<Shapes | null>(null)
   const [failed, setFailed] = useState(false)
-  const start = chicago ? 9 : 60
+  const start = (chicago ? 9 : 60) * (fill ? 1.200 : 1)
+  // In the app, cards cover the bottom of the map, so the middle of the view sits higher.
+  const lift = fill ? 0.170 : 0
+  const home0 = start * lift
+  const fingers = useRef(new Map<number, [number, number]>())
   /** Center of the view in miles from the ZIP code, and how many miles tall it is. */
-  const [view, setView] = useState({ x: 0, y: 0, tall: start })
+  const [view, setView] = useState({ x: 0, y: home0, tall: start })
   const box = useRef<SVGSVGElement>(null)
   const drag = useRef<{ x: number; y: number } | null>(null)
   useEffect(() => { let live = true; loadShapes(state, center, chicago).then((s) => live && setShapes(s), () => live && setFailed(true)); return () => { live = false } }, [state, center, chicago])
@@ -139,7 +151,7 @@ function SiteMap({ center, state, home, zip, pins, chicago, picked, onPick }: { 
   const unit = view.tall / 100
   const move = (dx: number, dy: number) => setView((v) => ({ ...v, x: v.x + dx * v.tall, y: v.y + dy * v.tall }))
   const zoom = (by: number) => setView((v) => ({ ...v, tall: Math.min(700, Math.max(1.500, v.tall * by)) }))
-  useEffect(() => { const p = pins.find((x) => x.key === picked); if (p) { const [x, y] = flat(p.point); setView((v) => ({ x, y, tall: Math.min(v.tall, start) })) } }, [picked]) // eslint-disable-line
+  useEffect(() => { const p = pins.find((x) => x.key === picked); if (p) { const [x, y] = flat(p.point); setView((v) => { const tall = Math.min(v.tall, start); return { x, y: y + tall * lift, tall } }) } }, [picked]) // eslint-disable-line
   const inside = ([x, y]: [number, number]) => Math.abs(x - view.x) < (view.tall * wide) / 2 && Math.abs(y - view.y) < view.tall / 2
   // Label only ZIP codes with room around them, closest to you first.
   const labels = useMemo(() => {
@@ -154,13 +166,23 @@ function SiteMap({ center, state, home, zip, pins, chicago, picked, onPick }: { 
   const button = 'flex h-11 w-11 items-center justify-center rounded-pill border border-edge bg-void/90 text-2xl leading-none hover:bg-hover'
   if (failed) return <Notice title="The map did not load">The list below still works.</Notice>
   return (
-    <section id="map" aria-label="Map" className="rounded-box foil-edge relative border border-line bg-panel">
+    <section id="map" aria-label="Map" className={fill ? 'absolute inset-0' : 'rounded-box foil-edge relative border border-line bg-panel'}>
       <svg ref={box} viewBox={`${view.x - (view.tall * wide) / 2} ${view.y - view.tall / 2} ${view.tall * wide} ${view.tall}`} preserveAspectRatio="xMidYMid slice" role="img"
         aria-label={`Map centered on ZIP code ${zip}${homeCounty ? ` in ${homeCounty.name} County` : ''}. ${pins.length ? `It shows ${pins.length} voting places, listed below in the same order.` : 'No voting places are shown.'}`}
-        className="block h-[26rem] w-full cursor-grab touch-pan-y active:cursor-grabbing sm:h-[34rem]"
-        onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; if (e.pointerType === 'mouse') e.currentTarget.setPointerCapture(e.pointerId) }}
-        onPointerMove={(e) => { if (!drag.current) return; const per = view.tall / box.current!.clientHeight; const dx = (drag.current.x - e.clientX) * per, dy = (drag.current.y - e.clientY) * per; drag.current = { x: e.clientX, y: e.clientY }; setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy })) }}
-        onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }}>
+        className={`block w-full cursor-grab active:cursor-grabbing ${fill ? 'h-full touch-none' : 'h-[26rem] touch-pan-y sm:h-[34rem]'}`}
+        onPointerDown={(e) => { fingers.current.set(e.pointerId, [e.clientX, e.clientY]); drag.current = { x: e.clientX, y: e.clientY }; if (e.pointerType === 'mouse') e.currentTarget.setPointerCapture(e.pointerId) }}
+        onPointerMove={(e) => {
+          const f = fingers.current
+          if (fill && f.size === 2 && f.has(e.pointerId)) {
+            const gap = () => { const [p, q] = [...f.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]) }
+            const before = gap()
+            f.set(e.pointerId, [e.clientX, e.clientY])
+            zoom(before / Math.max(gap(), 1))
+            drag.current = null
+            return
+          }
+          if (!drag.current) return; const per = view.tall / box.current!.clientHeight; const dx = (drag.current.x - e.clientX) * per, dy = (drag.current.y - e.clientY) * per; drag.current = { x: e.clientX, y: e.clientY }; setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy })) }}
+        onPointerUp={(e) => { fingers.current.delete(e.pointerId); drag.current = null }} onPointerCancel={(e) => { fingers.current.delete(e.pointerId); drag.current = null }}>
         <g fill="#12151d" stroke="#ffffff30" strokeWidth={unit * 0.250} strokeLinejoin="round">
           {drawn?.counties.map((c) => <path key={c.id} d={c.d} fill={c.id === home ? '#1d2230' : c.id.startsWith(state) ? '#12151d' : '#0a0c11'} />)}
         </g>
@@ -169,7 +191,7 @@ function SiteMap({ center, state, home, zip, pins, chicago, picked, onPick }: { 
         {homeCounty && !chicago && <path d={homeCounty.d} fill="none" stroke="#7393ff" strokeWidth={unit * 0.500} />}
         <g fill="#a9b0c0" textAnchor="middle" fontFamily="Geist Mono Variable, monospace" fontSize={unit * 2.300} className="select-none">
           {labels.map((l) => <text key={l.zip} x={l.at[0]} y={l.at[1]}>{l.zip}</text>)}
-          {!chicago && view.tall > 25 && drawn?.counties.filter((c) => inside(c.mid) && view.tall < 260 && Math.hypot(...c.mid) > unit * 9).map((c) => <text key={c.id} x={c.mid[0]} y={c.mid[1]} fill={c.id === home ? '#f3f5fa' : '#7f879a'} fontSize={unit * 2.700} fontFamily="Geist Variable, sans-serif">{c.name}</text>)}
+          {!chicago && view.tall > 25 && drawn?.counties.filter((c) => inside(c.mid) && view.tall < 260 && Math.hypot(...c.mid) > unit * 9 && !(fill && labels.some((l) => Math.abs(l.at[1] - c.mid[1]) < unit * 3 && Math.abs(l.at[0] - c.mid[0]) < unit * 14))).map((c) => <text key={c.id} x={c.mid[0]} y={c.mid[1]} fill={c.id === home ? '#f3f5fa' : '#7f879a'} fontSize={unit * 2.700} fontFamily="Geist Variable, sans-serif">{c.name}</text>)}
         </g>
         <g className="select-none">
           <circle r={unit * 5} fill="#7393ff" opacity=".25" /><circle r={unit * 1.800} fill="#7393ff" stroke="#fff" strokeWidth={unit * 0.500} />
@@ -184,13 +206,13 @@ function SiteMap({ center, state, home, zip, pins, chicago, picked, onPick }: { 
         </g>
       </svg>
       {!drawn && <p role="status" className="absolute inset-0 flex items-center justify-center text-xl font-medium">Drawing the map…</p>}
-      <div role="group" aria-label="Move the map" className="absolute top-4 right-4 grid gap-2">
+      <div role="group" aria-label="Move the map" className={`absolute right-4 grid gap-2 ${fill ? 'top-3' : 'top-4'}`}>
         <button type="button" className={button} aria-label="Zoom in" onClick={() => zoom(0.600)}>+</button>
         <button type="button" className={button} aria-label="Zoom out" onClick={() => zoom(1.700)}>−</button>
-        {([['Move up', '↑', 0, -0.250], ['Move left', '←', -0.250, 0], ['Move right', '→', 0.250, 0], ['Move down', '↓', 0, 0.250]] as const).map(([label, mark, dx, dy]) => <button key={label} type="button" className={button} aria-label={label} onClick={() => move(dx, dy)}>{mark}</button>)}
-        <button type="button" className={button} aria-label="Back to my ZIP code" onClick={() => setView({ x: 0, y: 0, tall: start })}><span className="h-3 w-3 rounded-pill bg-blue" /></button>
+        {!fill && ([['Move up', '↑', 0, -0.250], ['Move left', '←', -0.250, 0], ['Move right', '→', 0.250, 0], ['Move down', '↓', 0, 0.250]] as const).map(([label, mark, dx, dy]) => <button key={label} type="button" className={button} aria-label={label} onClick={() => move(dx, dy)}>{mark}</button>)}
+        <button type="button" className={button} aria-label="Back to my ZIP code" onClick={() => setView({ x: 0, y: home0, tall: start })}><span className="h-3 w-3 rounded-pill bg-blue" /></button>
       </div>
-      <p className="border-t border-line bg-raised px-4 py-2 font-mono text-sm text-dim">Blue dot: middle of {zip}{pins.length > 0 && '. White pins: voting places, closest first'}. Outlines from the U.S. Census Bureau.</p>
+      {!fill && <p className="border-t border-line bg-raised px-4 py-2 font-mono text-sm text-dim">Blue dot: middle of {zip}{pins.length > 0 && '. White pins: voting places, closest first'}. Outlines from the U.S. Census Bureau.</p>}
     </section>
   )
 }

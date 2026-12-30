@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Sheet } from '../app/Sheet'
 import { Page } from '../components/Shell'
 import { SourceLink, Sources } from '../components/Source'
 import { Sticker } from '../components/Sticker'
@@ -7,6 +8,7 @@ import { useAppData, usePlace } from '../data/AppData'
 import { KEY_ISSUES, RECORD } from '../data/us/congress'
 import { MIN_SHARED_ISSUES, type IssueMatch } from '../lib/alignment'
 import { matchGroups, quizSets, reasons, sortMatches, type Match, type MatchGroup, type QuizSet } from '../lib/match'
+import { APP } from '../lib/format'
 import { go } from '../lib/router'
 
 const NOT_ENDORSEMENT = 'This is an information tool, not an endorsement. A higher number does not mean you should vote for someone. It leaves out experience, character, and anything we did not ask about.'
@@ -22,11 +24,11 @@ export function Quiz() {
   const next = sets[sets.indexOf(set) + 1]
   return (
     <Page>
-      <PageTitle intro="Say how much you agree with each statement. Skip any you like. Then see who lines up with you, and the votes or answers behind it." sticker={<Sticker symbol="scale" text="KNOW YOUR OWN VIEWS" />}>Match quiz</PageTitle>
+      {APP ? <h1 tabIndex={-1} className="sr-only">Match quiz</h1> : <PageTitle intro="Say how much you agree with each statement. Skip any you like. Then see who lines up with you, and the votes or answers behind it." sticker={<Sticker symbol="scale" text="KNOW YOUR OWN VIEWS" />}>Match quiz</PageTitle>}
       {sets.length > 1 && (
-        <div role="group" aria-label="Choose a quiz" className="rounded-box grid border border-line bg-panel sm:grid-cols-2">
+        <div role="group" aria-label="Choose a quiz" className={`rounded-box grid border border-line bg-panel ${APP ? 'grid-cols-2' : 'sm:grid-cols-2'}`}>
           {sets.map((s) => (
-            <button key={s.id} type="button" aria-pressed={s === set} onClick={() => setPicked(s.id)} className={`min-h-16 border-line px-5 py-3 text-left not-last:max-sm:border-b sm:not-last:border-r ${s === set ? 'bg-ink text-void' : 'hover:bg-hover'}`}>
+            <button key={s.id} type="button" aria-pressed={s === set} onClick={() => setPicked(s.id)} className={`min-h-16 border-line px-5 py-3 text-left ${APP ? 'not-last:border-r' : 'not-last:max-sm:border-b sm:not-last:border-r'} ${s === set ? 'bg-ink text-void' : 'hover:bg-hover'}`}>
               <span className="block text-xl font-semibold">{s.name}</span>
               <span className="block font-mono text-sm">{s.issues.filter((i) => user.quiz[i.id] !== undefined).length} of {s.issues.length} answered</span>
             </button>
@@ -66,12 +68,17 @@ function Questions({ set, next, onNext }: { set: QuizSet; next?: QuizSet; onNext
   }
   return (
     <Card as="section" className="grid lg:grid-cols-[16rem_1fr]">
-      <div className="flex items-end justify-between gap-4 border-b border-line bg-raised px-5 py-4 text-ink lg:flex-col lg:items-start lg:border-r lg:border-b-0 lg:p-6">
+      {APP ? (
+        <div className="border-b border-line bg-raised px-5 pt-4 pb-3">
+          <div aria-hidden className="flex gap-1">{issues.map((i, n) => <span key={i.id} className={`h-2.5 flex-1 rounded-[50%] border border-edge ${n === index ? 'border-blue bg-blue' : user.quiz[i.id] !== undefined ? 'bg-ink' : ''}`} />)}</div>
+          <p className="mt-2 flex justify-between font-mono text-sm text-dim"><span>Question {index + 1} of {issues.length}</span><span>{answered} answered</span></p>
+        </div>
+      ) : <div className="flex items-end justify-between gap-4 border-b border-line bg-raised px-5 py-4 text-ink lg:flex-col lg:items-start lg:border-r lg:border-b-0 lg:p-6">
         <p className="flex items-end gap-2 lg:block"><span className="numeral block text-6xl lg:text-[9rem]">{index + 1}</span><span className="block text-xl leading-none font-semibold lg:mt-3">of {issues.length}</span></p>
         <p className="text-right lg:text-left"><b>{answered}</b> answered</p>
-      </div>
+      </div>}
       <div className="flex flex-col p-5 sm:p-8">
-        <div className="mb-4 sm:mb-8 sm:min-h-48">
+        <div className={APP ? 'mb-3 min-h-52' : 'mb-4 sm:mb-8 sm:min-h-48'}>
           <p className="text-lg font-medium">{issue.name}</p>
           <h2 ref={statement} tabIndex={-1} className="mt-3 text-3xl sm:text-5xl">{issue.statement}</h2>
           <p className="mt-4 text-lg">{issue.plain}</p>
@@ -87,7 +94,7 @@ function Questions({ set, next, onNext }: { set: QuizSet; next?: QuizSet; onNext
             ))}
           </div>
         </fieldset>
-        <div className="mt-6 flex flex-wrap gap-3 border-t sm:gap-4 border-line pt-6">
+        <div className={APP ? 'pin' : 'mt-6 flex flex-wrap gap-3 border-t sm:gap-4 border-line pt-6'}>
           <Button tone="white" className="px-4" disabled={index === 0} onClick={() => move(index - 1)}>Back</Button>
           <Button tone="white" className="px-4" onClick={skip}>Skip</Button>
           <Button className="ml-auto" disabled={value === null} onClick={() => move(index + 1)}>{last ? 'See results' : 'Next'}</Button>
@@ -143,7 +150,7 @@ function Group({ group: g, closest }: { group: MatchGroup; closest: boolean }) {
       <h2 className="display text-5xl">{g.title}</h2>
       <p className="mt-1 text-lg text-dim">Based on your {g.answered} answers.</p>
       <ul className="rounded-box mt-5 border border-line bg-panel" aria-label="Match at a glance">
-        {people.map((p) => (
+        {people.map((p) => APP ? <AppMatch key={p.id} person={p} set={g.set} answered={g.answered} /> : (
           <li key={p.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-line px-5 py-3 last:border-b-0 md:grid-cols-[18rem_1fr_9rem]">
             <span className="text-lg leading-tight font-semibold"><TextLink to={p.to}>{p.name}</TextLink></span>
             <span aria-hidden className="relative h-4 rounded-pill bg-hover max-md:order-last max-md:col-span-2"><span className="absolute inset-y-0 left-0 rounded-pill bg-ink" style={{ width: `${p.result.percent ?? 0}%` }} /></span>
@@ -151,10 +158,25 @@ function Group({ group: g, closest }: { group: MatchGroup; closest: boolean }) {
           </li>
         ))}
       </ul>
-      <h3 className="mt-10 text-3xl">Why you match or don’t</h3>
-      <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">{people.filter((p) => p.result.issues.length).map((p) => <Why key={p.id} person={p} set={g.set} answered={g.answered} />)}</div>
+      {!APP && <><h3 className="mt-10 text-3xl">Why you match or don’t</h3>
+      <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">{people.filter((p) => p.result.issues.length).map((p) => <Why key={p.id} person={p} set={g.set} answered={g.answered} />)}</div></>}
       {people.some((p) => !p.result.issues.length) && <p className="mt-5 text-lg text-dim"><b className="font-medium text-ink">Nothing to compare yet:</b> {people.filter((p) => !p.result.issues.length).map((p) => p.name).join(', ')}. {g.set.id === 'nation' ? 'They have no votes on these bills.' : 'We found no position on these statements that two sources report.'}</p>}
     </section>
+  )
+}
+
+/** In the phone app, tapping a person slides up the reasons. */
+function AppMatch({ person: p, set, answered }: { person: Match; set: QuizSet; answered: number }) {
+  const [open, setOpen] = useState(false)
+  const none = !p.result.issues.length
+  return (
+    <li className="border-b border-line last:border-b-0">
+      <button type="button" disabled={none} aria-haspopup="dialog" onClick={() => setOpen(true)} className="w-full px-4 py-3 text-left -outline-offset-3">
+        <span className="flex items-center justify-between gap-3"><span className="text-lg leading-tight font-semibold">{p.name}</span>{p.result.percent === null ? <span className="text-sm text-dim">{none ? 'Nothing to compare' : 'Too few to score'}</span> : <span className="flex items-center gap-2"><b className="numeral text-4xl">{p.result.percent}%</b><span className="sr-only"> match. See why</span><span aria-hidden className="text-2xl text-dim">›</span></span>}</span>
+        {p.result.percent !== null && <span aria-hidden className="mt-2 block h-2.5 rounded-pill bg-hover"><span className="block h-full rounded-pill bg-ink" style={{ width: `${p.result.percent}%` }} /></span>}
+      </button>
+      {open && <Sheet title="Why you match" onClose={() => setOpen(false)}><Why person={p} set={set} answered={answered} /><LinkButton to={p.to} className="w-full">Open full profile</LinkButton></Sheet>}
+    </li>
   )
 }
 

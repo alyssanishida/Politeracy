@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
+import { APP } from '../lib/format'
 import { candidateLine } from '../components/Bits'
 import { Marks } from '../components/Marks'
 import { Page } from '../components/Shell'
@@ -57,7 +58,7 @@ export function Quick() {
                 <TextLink to={item.id}>See possible effects, costs, and full details</TextLink>
               </>
             ) : <QuickRace office={item} />}
-            <div className="flex justify-between gap-4 border-t border-line pt-5">
+            <div className={APP ? 'pin justify-between' : 'flex justify-between gap-4 border-t border-line pt-5'}>
               <Button tone="white" disabled={index === 0} onClick={() => move(index - 1)}>Back</Button>
               <Button onClick={() => move(index + 1)}>{index === items.length - 1 ? 'Finish' : 'Next'}</Button>
             </div>

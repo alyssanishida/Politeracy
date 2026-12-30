@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Route } from '../lib/router'
+import { AppPage } from '../app/AppShell'
+import { APP } from '../lib/format'
 import { Glow } from './Glow'
 import { Sticker } from './Sticker'
 import { OutLink } from './ui'
@@ -73,7 +75,7 @@ export function Shell({ route, onAsk, children }: { route: Route; onAsk: () => v
  * Every page is a ballot sheet. When its end reaches the bottom of the screen the sheet holds still,
  * and the ballot box rises over the blank stub. Only the stub is ever covered.
  */
-export function Page({ children }: { children: ReactNode }) {
+function SitePage({ children }: { children: ReactNode }) {
   const sheet = useRef<HTMLDivElement>(null)
   const [height, setHeight] = useState(0)
   useLayoutEffect(() => {
@@ -96,3 +98,5 @@ export function Page({ children }: { children: ReactNode }) {
     </div>
   )
 }
+
+export const Page = APP ? AppPage : SitePage

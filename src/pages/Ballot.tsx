@@ -133,7 +133,7 @@ function MeasureContest({ measure: m, number }: { measure: BallotMeasure; number
 }
 
 /** The same four questions for every office, so they are easy to compare. */
-function OfficeTopics() {
+export function OfficeTopics() {
   const { offices } = useBallot()
   return (
     <>
@@ -158,7 +158,7 @@ function OfficeTopics() {
   )
 }
 
-function Notes() {
+export function Notes() {
   const ballot = useBallot()
   const { user, update } = useAppData()
   const [copied, setCopied] = useState<'' | 'ok' | 'failed'>('')

@@ -12,6 +12,7 @@ import { PARTY } from '../data/us/congress'
 import type { Candidate, Funding } from '../data/types'
 import { useAsk } from '../lib/ask'
 import { fullDate } from '../lib/dates'
+import { APP } from '../lib/format'
 import { myRaces } from '../lib/mine'
 
 const BALLOT_STATUS = 'https://www.nbcchicago.com/news/local/whos-in-and-whos-out-in-chicagos-mayoral-race-here-are-the-latest-rulings/4032551/'
@@ -50,19 +51,24 @@ export function Candidates() {
       </section>
       <section>
         <h2 className="display text-5xl">Your officials</h2>
-        <ul className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {b.local?.officials.map((o) => (
+        <ul className={APP ? 'rounded-box mt-4 border border-line bg-panel' : 'mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3'}>
+          {b.local?.officials.map((o) => APP ? <PersonRow key={o.id} to={`official-${o.id}`} name={o.name} line={`${o.office}, ${o.area}. ${PARTY[o.party]}`} /> : (
             <Card as="li" key={o.id} className="flex flex-col items-start p-6">
               <div className="flex items-center gap-4"><Monogram name={o.name} className="h-20 w-20 text-4xl" /><div><h3 className="text-2xl">{o.name}</h3><p className="text-dim">{o.office}, {o.area}</p></div></div>
               <p className="mt-4 mb-5">{PARTY[o.party]}. {o.note || `In this office since ${o.since}.`}</p>
               <LinkButton to={`official-${o.id}`} className="mt-auto">Votes and checks<span className="sr-only"> for {o.name}</span></LinkButton>
             </Card>
           ))}
-          {b.local?.governor && <Card as="li" className="flex flex-col items-start p-6"><div className="flex items-center gap-4"><Monogram name={b.local.governor.name} className="h-20 w-20 text-4xl" /><div><h3 className="text-2xl">{b.local.governor.name}</h3><p className="text-dim">Governor, {b.rules.name}</p></div></div><p className="mt-4 mb-3">{PARTY[b.local.governor.party]}. {b.local.governor.note}</p><div className="mt-auto"><Sources urls={b.local.governor.source_urls} /></div></Card>}
+          {b.local?.governor && <Card as="li" className={`flex flex-col items-start ${APP ? 'border-0 bg-transparent p-4 shadow-none' : 'p-6'}`}><div className="flex items-center gap-4"><Monogram name={b.local.governor.name} className="h-20 w-20 text-4xl" /><div><h3 className="text-2xl">{b.local.governor.name}</h3><p className="text-dim">Governor, {b.rules.name}</p></div></div><p className="mt-4 mb-3">{PARTY[b.local.governor.party]}. {b.local.governor.note}</p><div className="mt-auto"><Sources urls={b.local.governor.source_urls} /></div></Card>}
         </ul>
       </section>
     </Page>
   )
+}
+
+/** One person on one line, for the phone app. Everyone gets the same row. */
+function PersonRow({ to, name, line }: { to: string; name: string; line: string }) {
+  return <li className="border-b border-line last:border-b-0"><a href={`#${to}`} className="flex items-center gap-4 p-4 -outline-offset-3"><Monogram name={name} className="h-14 w-14 text-2xl" /><span className="min-w-0 flex-1"><span className="block text-xl leading-tight font-medium">{name}</span><span className="block text-base leading-snug text-dim">{line}</span></span><span aria-hidden className="text-2xl text-dim">›</span></a></li>
 }
 
 function RaceGroup({ officeId }: { officeId: string }) {
@@ -74,8 +80,8 @@ function RaceGroup({ officeId }: { officeId: string }) {
         {running.length > 1 && running.some((c) => c.background) && <LinkButton to={`compare-${officeId}`} tone="white">Compare side by side</LinkButton>}
       </div>
       {office!.by_ward && <div className="rounded-box mt-5 max-w-xl border border-line bg-raised"><WardPicker /></div>}
-      <ul className="mt-5 grid gap-6 md:grid-cols-2">
-        {running.map((c) => (
+      <ul className={APP ? 'rounded-box mt-4 border border-line bg-panel' : 'mt-5 grid gap-6 md:grid-cols-2'}>
+        {running.map((c) => APP ? <PersonRow key={c.id} to={`candidate-${c.id}`} name={c.name} line={[c.occupation, c.incumbent && 'Holds this office now'].filter(Boolean).join('. ') || candidateLine(c)} /> : (
           <Card as="li" key={c.id} className="flex flex-col gap-5 p-5 sm:flex-row">
             <Monogram name={c.name} className="h-32 w-32 text-6xl" />
             <div className="flex flex-col items-start">
@@ -117,13 +123,13 @@ export function CandidateProfile({ id }: { id: string }) {
   return (
     <Page>
       <header className="grid border border-line rounded-box bg-panel shadow-lift md:grid-cols-[auto_1fr]">
-        <Monogram name={c.name} className="h-52 w-full border-0 border-b text-[8rem] leading-none md:h-full md:min-h-80 md:w-80 md:border-r md:border-b-0 md:text-[10rem]" />
+        <Monogram name={c.name} className={APP ? 'mt-5 ml-5 h-20 w-20 text-4xl' : "h-52 w-full border-0 border-b text-[8rem] leading-none md:h-full md:min-h-80 md:w-80 md:border-r md:border-b-0 md:text-[10rem]"} />
         <div className="flex flex-col gap-5 p-5 sm:p-8">
           <div>
             <h1 tabIndex={-1} className="display text-[clamp(2.6rem,6.5vw,5rem)]">{c.name}</h1>
             <p className="mt-3 text-xl font-medium">Running for {office.name}, {office.area}</p>
           </div>
-          <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
+          <dl className={`grid gap-x-6 gap-y-2 ${APP ? 'grid-cols-[auto_1fr]' : 'sm:grid-cols-[auto_1fr]'}`}>
             <dt className="font-semibold">Party</dt><dd>{c.party}</dd>
             <dt className="font-semibold">Job</dt><dd>{c.occupation || 'Not in the app yet'}</dd>
             <dt className="font-semibold">In this office now?</dt><dd>{c.incumbent ? 'Yes' : 'No'}</dd>
@@ -223,7 +229,7 @@ export function Compare({ id }: { id: string }) {
   const { issues, positions, key_votes } = useBallot()
   const { office, running } = useRace(id)
   // More than this many columns gets too narrow to read.
-  const most = useMemo(() => (window.innerWidth < 700 ? 2 : 4), [])
+  const most = useMemo(() => (APP || window.innerWidth < 700 ? 2 : 4), [])
   const [picked, setPicked] = useState(() => running.slice(0, 2).map((c) => c.id))
   if (!office || running.length === 0) return <Page><PageTitle>Race not found</PageTitle><LinkButton to="candidates">See all candidates</LinkButton></Page>
   const shown = running.filter((c) => picked.includes(c.id))
@@ -251,7 +257,7 @@ export function Compare({ id }: { id: string }) {
         </fieldset>
       )}
       <div className="border border-line rounded-box bg-panel shadow-lift">
-        <div className="sticky top-[60px] z-20 grid border-b border-line bg-raised text-ink" style={grid}>
+        <div className="sticky top-[var(--stick)] z-20 grid border-b border-line bg-raised text-ink" style={grid}>
           {shown.map((c) => <h2 key={c.id} className="border-void p-3 text-xl not-last:border-r sm:p-5 sm:text-4xl"><a className="underline decoration-2 underline-offset-4" href={`#candidate-${c.id}`}>{c.name}</a></h2>)}
         </div>
         {rows.map((r) => (
